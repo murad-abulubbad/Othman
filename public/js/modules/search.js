@@ -51,7 +51,7 @@ function resultRow(item, i) {
       : 'حسب الطلب';
   return `
     <button type="button" class="home-search-item" data-index="${i}">
-      <img src="${escapeHtml(item.img || 'images/logo.jpg')}" alt="" loading="lazy">
+      <img src="${escapeHtml(item.img || '/images/logo.jpg')}" alt="" loading="lazy">
       <span class="home-search-info">
         <span class="home-search-name" dir="auto">${escapeHtml(item.name)}</span>
         <span class="home-search-meta">${escapeHtml([item.platform, item.condition].filter(Boolean).join(' · '))}</span>

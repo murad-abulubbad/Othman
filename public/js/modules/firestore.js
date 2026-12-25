@@ -4,6 +4,7 @@ import { catItems, catPageTitles, linkCartToCatalog } from './state.js';
 import { renderGameGrid, openGameDetails } from './products.js';
 import { buildFilterBarHtml, setupCategoryFilter, attachDropdownCloseHandler } from './filter.js';
 import { applyPendingDeepLink } from './router.js';
+import { sectionSlug, arabicSlug } from './slug.js';
 import { initTickerVisibility } from './effects.js';
 import { refreshHomeSearch } from './search.js';
 
@@ -29,10 +30,6 @@ function setCachedData(categories, items) {
 window.bustFirestoreCache = function () {
   try { localStorage.removeItem(CACHE_KEY); } catch {}
 };
-
-function toSlug(name) {
-  return (name || '').trim().replace(/\s+/g, '-').replace(/[^\u0600-\u06FF\w-]/g, '');
-}
 
 let _categories = [];
 let _items = [];
@@ -164,14 +161,17 @@ function renderAll(categories, items) {
     const categoryCounts = new Map();
 
     const slugMap = new Map();
+    const oldLinks = new Map();
     categories.forEach(cat => {
-      cat.slug = toSlug(cat.name);
+      cat.slug = sectionSlug(cat, slugMap);
+      oldLinks.set(arabicSlug(cat.name), cat.slug);
       slugMap.set(cat.slug, cat.id);
       categoriesById.set(cat.id, cat);
       itemsByCategory.set(cat.id, []);
       categoryCounts.set(cat.id, 0);
     });
     window._catSlugMap = slugMap;
+    window._oldSectionLinks = oldLinks;
 
     items.forEach(item => {
       const catId = item.categoryID;
@@ -218,7 +218,7 @@ function renderSectionCards(categories) {
       ? `<img class="section-nav-icon" src="${escapeHtml(cat.imageUrl)}" alt="${escapeHtml(cat.name)}">`
       : PLACEHOLDER_NAV_ICON;
     return `
-      <a href="#${cat.slug}" class="section-nav-card">
+      <a href="/${cat.slug}" class="section-nav-card">
         ${iconHtml}
         <div class="section-nav-name">${escapeHtml(cat.name)}</div>
       </a>`;
@@ -271,6 +271,15 @@ function renderDynamicSections(categories, items, itemsByCategory) {
 
     catPageTitles[cat.slug] = cat.name;
   });
+}
+
+// A /products/... link from Google arrives with its product inside the page, so it opens at once.
+export function openServedProduct() {
+  const data = document.getElementById('served-product');
+  if (!data) return false;
+  const { platform, ...item } = JSON.parse(data.textContent);
+  openGameDetails({ ...formatItem(item), platform });
+  return true;
 }
 
 let tickerProducts = new Map();

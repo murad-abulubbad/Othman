@@ -12,6 +12,10 @@
 
     "public": "public",
 
+    "cleanUrls": true,
+
+    "trailingSlash": false,
+
     "ignore": [
 
       "firebase.json",
@@ -36,7 +40,7 @@
 
       {
 
-        "source": "/**/*.html",
+        "regex": "^/[^./]*$",
 
         "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
 
@@ -77,6 +81,8 @@
     ],
 
     "rewrites": [
+      { "source": "/products/**", "function": { "functionId": "storePages", "region": "europe-west1" } },
+      { "source": "/sitemap.xml", "function": { "functionId": "storePages", "region": "europe-west1" } },
 
       {
 

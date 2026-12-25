@@ -14,7 +14,7 @@ let deliveryLabel = '';
 function renderItems() {
   const list = document.getElementById('co-items-list');
   if (!cart.length) {
-    list.innerHTML = '<div class="co-empty">السلة فارغة — <a href="index.html" style="color:#2a8cff">ارجع للمتجر</a></div>';
+    list.innerHTML = '<div class="co-empty">السلة فارغة — <a href="/" style="color:#2a8cff">ارجع للمتجر</a></div>';
     updateTotals();
     return;
   }

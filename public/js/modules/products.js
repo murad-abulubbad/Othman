@@ -291,8 +291,17 @@ export function openGameDetails(game) {
   document.body.style.overflow = 'hidden';
 }
 
+// On a /products/... link the product is the page itself, not a window over it.
+export function leaveProductPage() {
+  if (!document.body.classList.contains('product-page')) return;
+  document.body.classList.remove('product-page');
+  document.title = 'Othman For Gaming';
+  closeGameDetails();
+}
+
 export function closeGameDetails(event) {
   if (event && event.target.id !== 'game-detail-modal') return;
+  if (document.body.classList.contains('product-page')) return;
   const modal = document.getElementById('game-detail-modal');
   const box = document.getElementById('game-detail-box');
   if (!modal || !box) return;

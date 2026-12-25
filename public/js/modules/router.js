@@ -1,3 +1,4 @@
+import { leaveProductPage } from './products.js';
 import { PAGE_TITLES, PAGE_IDS, catPageTitles, setPendingDeepLink } from './state.js';
 
 const TRANS_TITLE_COLORS = [
@@ -9,6 +10,17 @@ const TRANS_TITLE_COLORS = [
 let _pageTransitionLock = false;
 let _transColorIdx = 0;
 
+const isSection = id => PAGE_IDS.includes(id) || id.startsWith('cat-') || Boolean(window._catSlugMap?.has(id));
+const urlOf = pageId => (pageId === 'home' ? '/' : `/${encodeURIComponent(pageId)}`);
+
+// Sections used to live after a "#"; links customers saved in that form still open.
+function currentPage() {
+  if (location.pathname.startsWith('/products/')) return 'home';
+  let name = location.pathname.replace(/^\/|\/$/g, '').replace(/^index(\.html)?$/, '') || location.hash.slice(1);
+  try { name = decodeURIComponent(name); } catch {}
+  return !name || name === 'sections' ? 'home' : window._oldSectionLinks?.get(name) || name;
+}
+
 function revealCardsIn(target) {
   if (!target) return;
   target.querySelectorAll('.section-title, .section-line, .image-card').forEach(el => {
@@ -19,8 +31,7 @@ function revealCardsIn(target) {
 export function navigateToPage(pageId, push = true) {
   if (_pageTransitionLock) return;
 
-  const isDynCat = pageId.startsWith('cat-') || window._catSlugMap?.has(pageId);
-  if (pageId !== 'home' && !PAGE_IDS.includes(pageId) && !isDynCat) pageId = 'home';
+  if (pageId !== 'home' && !isSection(pageId)) pageId = 'home';
 
   const overlay = document.getElementById('page-transition');
   const transLogo = overlay?.querySelector('.trans-logo');
@@ -44,6 +55,7 @@ export function navigateToPage(pageId, push = true) {
   overlay?.classList.add('show');
 
   setTimeout(() => {
+    leaveProductPage();
     if (pageId === 'home') {
       document.body.classList.remove('in-page-mode');
       document.querySelectorAll('section.page-active').forEach(s => s.classList.remove('page-active'));
@@ -58,11 +70,8 @@ export function navigateToPage(pageId, push = true) {
       }
     }
 
-    if (push) {
-      const newHash = pageId === 'home' ? ' ' : '#' + pageId;
-      if (location.hash !== newHash && !(pageId === 'home' && !location.hash)) {
-        history.pushState({ page: pageId }, '', pageId === 'home' ? location.pathname : '#' + pageId);
-      }
+    if (push && location.pathname + location.hash !== urlOf(pageId)) {
+      history.pushState({ page: pageId }, '', urlOf(pageId));
     }
 
     overlay?.classList.add('exit');
@@ -75,11 +84,11 @@ export function navigateToPage(pageId, push = true) {
 }
 
 function onAnchorClick(e) {
-  const link = e.target.closest('a[href^="#"]');
-  if (!link) return;
+  const link = e.target.closest('a[href^="#"], a.section-nav-card');
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
   const href = link.getAttribute('href').slice(1);
   const target = href || 'home';
-  if (target === 'home' || PAGE_IDS.includes(target) || target.startsWith('cat-') || window._catSlugMap?.has(target)) {
+  if (target === 'home' || isSection(target)) {
     e.preventDefault();
     if (link.classList.contains('section-nav-card')) {
       link.classList.add('tapped');
@@ -98,32 +107,42 @@ function onAnchorClick(e) {
 }
 
 function onPopState() {
-  const target = location.hash.replace('#', '') || 'home';
-  navigateToPage(target, false);
+  if (location.pathname.startsWith('/products/')) return location.reload();
+  navigateToPage(currentPage(), false);
 }
 
 function initRouter() {
-  const initial = location.hash.replace('#', '') || 'home';
-  if (initial !== 'home' && (PAGE_IDS.includes(initial) || initial.startsWith('cat-') || window._catSlugMap?.has(initial))) {
+  if (document.getElementById('served-product')) return;
+  const initial = currentPage();
+  if (initial === 'home') {
+    document.body.classList.remove('in-page-mode');
+    if (location.pathname !== '/') history.replaceState(null, '', `/${location.search}${location.hash}`);
+  } else {
     setPendingDeepLink(initial);
     document.body.classList.add('in-page-mode');
-  } else {
-    document.body.classList.remove('in-page-mode');
   }
 }
 
+// Runs after every catalog render: the sections are rebuilt, so the open one is shown again.
 export function applyPendingDeepLink() {
-  const id = window._pendingDeepLink;
-  if (!id) return;
+  if (document.body.classList.contains('product-page')) return;
+  const opening = Boolean(window._pendingDeepLink);
+  if (!opening && !document.body.classList.contains('in-page-mode')) return;
   window._pendingDeepLink = null;
-  document.querySelectorAll('section').forEach(s => s.classList.toggle('page-active', s.id === id));
-  const target = document.getElementById(id);
-  if (target) {
-    target.querySelectorAll('.section-title, .section-line').forEach(el => el.classList.add('visible'));
-    target.querySelectorAll('.image-card').forEach((el, i) => {
-      setTimeout(() => el.classList.add('visible'), (i % 8) * 35);
-    });
+
+  const id = currentPage();
+  const target = isSection(id) ? document.getElementById(id) : null;
+  if (!target) {
+    document.body.classList.remove('in-page-mode');
+    history.replaceState(null, '', `/${location.search}`);
+    return;
   }
+  if (opening) history.replaceState({ page: id }, '', urlOf(id));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('page-active', s === target));
+  target.querySelectorAll('.section-title, .section-line').forEach(el => el.classList.add('visible'));
+  target.querySelectorAll('.image-card').forEach((el, i) => {
+    setTimeout(() => el.classList.add('visible'), (i % 8) * 35);
+  });
 }
 
 export function initRouterModule() {

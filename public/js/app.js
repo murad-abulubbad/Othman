@@ -31,7 +31,7 @@ import {
   initRevealObserver, initDesktopEffects, initTickerVisibility
 } from './modules/effects.js';
 
-import { startFirestoreLoader, openTickerItem } from './modules/firestore.js';
+import { startFirestoreLoader, openTickerItem, openServedProduct } from './modules/firestore.js';
 import { initCopyProtection, decodeOnclick } from './modules/utils.js';
 
 function categoriesOpen(open) {
@@ -46,7 +46,7 @@ function handleClick(event) {
   switch (action) {
     case 'open-cart': return openCart();
     case 'close-cart': return closeCart();
-    case 'checkout': return location.assign('checkout.html');
+    case 'checkout': return location.assign('/checkout');
     case 'increase': return increaseQty(Number(value));
     case 'decrease': return decreaseQty(Number(value));
     case 'add': return addGameToCartFromEncoded(value, element);
@@ -89,9 +89,9 @@ function handleClick(event) {
 function imageError({ target }) {
   if (!(target instanceof HTMLImageElement)) return;
   if (target.matches('.image-card-img, .home-search-item img, .detail-gallery img')) {
-    if (target.getAttribute('src') === 'images/logo.jpg') return;
+    if (target.getAttribute('src') === '/images/logo.jpg') return;
     target.style.objectFit = 'cover';
-    target.src = 'images/logo.jpg';
+    target.src = '/images/logo.jpg';
   } else if (target.matches('.cart-item-img, .favorite-item-img')) {
     target.style.display = 'none';
   } else if (target.hasAttribute('data-cover-icon')) {
@@ -120,7 +120,8 @@ function boot() {
   requestAnimationFrame(() => {
     initNavbar();
     initHomeSearch();
-    startFirestoreLoader();
+    if (openServedProduct()) loadCatalogOnFirstTouch();
+    else startFirestoreLoader();
     hideLoader();
   });
 
@@ -132,6 +133,16 @@ function boot() {
     generateBgSymbols();
     initTickerVisibility();
   }, { timeout: 2000 });
+}
+
+// Google opens every product page and never touches it; without this each visit would read the whole catalog.
+function loadCatalogOnFirstTouch() {
+  const signs = ['pointerdown', 'keydown', 'wheel'];
+  const start = () => {
+    signs.forEach(name => window.removeEventListener(name, start));
+    startFirestoreLoader();
+  };
+  signs.forEach(name => window.addEventListener(name, start, { passive: true }));
 }
 
 function hideLoader() {

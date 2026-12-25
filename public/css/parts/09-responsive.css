@@ -338,3 +338,22 @@
   .news-ticker-track { animation: none !important; transform: none !important; }
 }
 
+body.product-page { overflow-y: auto !important; }
+body.product-page .game-detail-modal {
+  position: relative; inset: auto;
+  z-index: 1;
+  min-height: 75vh;
+  padding: 100px 20px 40px;
+  background: none;
+  transition: none;
+}
+body.product-page .game-detail-box {
+  width: min(1100px, 100%);
+  max-height: none;
+  overflow: hidden;
+  transition: none;
+}
+body.product-page .game-detail-close { display: none; }
+@media (max-width: 768px) {
+  body.product-page .game-detail-modal { padding: 76px 12px 28px; }
+}

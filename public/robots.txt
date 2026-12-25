@@ -38,8 +38,9 @@ User-agent: serpstatbot
 Disallow: /
 
 User-agent: *
-Disallow: /admin.html
-Disallow: /admin/
-Disallow: /orders.html
-Disallow: /checkout.html
+Disallow: /admin
+Disallow: /orders
+Disallow: /checkout
 Allow: /
+
+Sitemap: https://othmanforgaming.com/sitemap.xml
