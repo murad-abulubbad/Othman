@@ -220,3 +220,5 @@ section#home { background: transparent; }
   pointer-events: none;
 }
 @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+
+.admin-link:hover { color: rgba(255,255,255,.55) !important; }

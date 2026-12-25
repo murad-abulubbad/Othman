@@ -108,7 +108,7 @@ function orderCard(o) {
       </button>
       ${isOpen ? `<div class="order-body">
         <div class="order-items">${items.map(i => `
-          <div><img src="${esc(i.imageUrl || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+          <div><img src="${esc(i.imageUrl || '')}" alt="" loading="lazy" data-hide-on-error>
             <span><bdi>${esc(i.name || 'بدون اسم')}</bdi><small>${[i.condition, i.platform].filter(Boolean).map(esc).join('، ')}</small></span>
             <em>× ${Number(i.qty) || 1}</em><b>${money((i.price || 0) * (i.qty || 1))}</b></div>`).join('') || '<p class="hint">لا توجد منتجات في الطلب</p>'}</div>
         <dl>

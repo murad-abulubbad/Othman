@@ -95,7 +95,7 @@ export function renderStats(root, ctx, catId, animate) {
   const prices  = inStock.map(finalPrice);
   const avg     = prices.length ? prices.reduce((s, p) => s + p, 0) / prices.length : 0;
   const sale    = items.filter(hasDiscount).length;
-  const untracked = items.filter(it => it.quantity == null).length;
+  const untracked = items.filter(it => it.quantity == null && !it.contactOnly).length;
   const image   = it => it.images?.[0] || it.imageUrl;
   const worth   = it => piecesOf(it) * finalPrice(it);
 

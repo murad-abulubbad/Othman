@@ -9,7 +9,6 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192x192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
 :root {
   --blue: #0066E6; --blue-bright: #2A8CFF; --blue-glow: rgba(42,140,255,.5);
@@ -587,7 +586,7 @@ body {
       </div>
     </div>
 
-    <button class="co-submit" style="margin-top:16px" onclick="openContactSheet()">
+    <button class="co-submit" style="margin-top:16px" id="open-contact">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       متابعة وإرسال الطلب
     </button>
@@ -595,7 +594,7 @@ body {
   </div>
 </div>
 
-<div id="contact-overlay" onclick="closeContactSheet()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:900;backdrop-filter:blur(4px)"></div>
+<div id="contact-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:900;backdrop-filter:blur(4px)"></div>
 <div id="contact-sheet">
   <div class="cs-handle-wrap">
     <div class="cs-handle"></div>
@@ -605,7 +604,7 @@ body {
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       بيانات التواصل
     </div>
-    <button class="cs-close" onclick="closeContactSheet()">
+    <button class="cs-close">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
     </button>
   </div>
@@ -613,205 +612,35 @@ body {
   <div class="cs-grid">
     <div class="co-field">
       <label>الاسم الكامل *</label>
-      <input id="co-name" type="text" placeholder="محمد عثمان" autocomplete="name">
+      <input id="co-name" type="text" maxlength="100" placeholder="محمد عثمان" autocomplete="name">
     </div>
     <div class="co-field">
       <label>رقم الهاتف *</label>
-      <input id="co-phone" type="tel" placeholder="07XXXXXXXX" dir="ltr" autocomplete="tel">
+      <input id="co-phone" type="tel" maxlength="20" placeholder="07XXXXXXXX" dir="ltr" autocomplete="tel">
     </div>
     <div class="co-field">
       <label>البريد الإلكتروني</label>
-      <input id="co-email" type="email" placeholder="example@email.com" dir="ltr" autocomplete="email">
+      <input id="co-email" type="email" maxlength="150" placeholder="example@email.com" dir="ltr" autocomplete="email">
     </div>
     <div class="co-field" id="address-field" style="display:none">
       <label>العنوان التفصيلي *</label>
-      <input id="co-address" type="text" placeholder="المنطقة / الشارع / أقرب معلم...">
+      <input id="co-address" type="text" maxlength="300" placeholder="المنطقة / الشارع / أقرب معلم...">
     </div>
   </div>
 
   <div class="co-field">
     <label>ملاحظات إضافية</label>
-    <textarea id="co-note" placeholder="أي تفاصيل تريد إضافتها..."></textarea>
+    <textarea id="co-note" maxlength="1000" placeholder="أي تفاصيل تريد إضافتها..."></textarea>
   </div>
 
   <div class="co-err" id="co-err"></div>
 
-  <button class="co-submit" id="co-submit-btn" onclick="placeOrder()">
+  <button class="co-submit" id="co-submit-btn">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
     تأكيد وإرسال الطلب
   </button>
 </div>
 
-<script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCslThkqYCCNWRnp81P5_l2AY3gZkvFAgA",
-  authDomain: "othmanforgaming.firebaseapp.com",
-  projectId: "othmanforgaming",
-  storageBucket: "othmanforgaming.firebasestorage.app",
-  messagingSenderId: "373163148442",
-  appId: "1:373163148442:web:1cb9617e58e6db0c2b8b23"
-};
-const app = initializeApp(firebaseConfig);
-const db  = getFirestore(app);
-
-const CART_KEY = 'ofg-cart';
-let cart = [];
-try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch {}
-
-let deliveryFee = 0;
-let deliveryLabel = '';
-
-function renderItems() {
-  const list = document.getElementById('co-items-list');
-  if (!cart.length) {
-    list.innerHTML = '<div class="co-empty">السلة فارغة — <a href="index.html" style="color:#2a8cff">ارجع للمتجر</a></div>';
-    updateTotals();
-    return;
-  }
-  list.innerHTML = cart.map(item => {
-    const condClass = item.condition === 'جديد' ? 'new' : 'used';
-    const condLabel = item.condition || '';
-    const lineTotal = (item.price || 0) * (item.qty || 1);
-    return `
-    <div class="co-item">
-      ${item.img ? `<img class="co-item-img" src="${item.img}" alt="${item.name}" onerror="this.style.opacity='.2'">` : ''}
-      <div class="co-item-info">
-        <div class="co-item-name">${item.name}</div>
-        <div class="co-item-meta">
-          ${condLabel ? `<span class="co-badge ${condClass}">${condLabel}</span>` : ''}
-          ${item.platform ? `<span class="co-badge qty">${item.platform}</span>` : ''}
-          <span class="co-badge qty">× ${item.qty || 1}</span>
-        </div>
-      </div>
-      <div class="co-item-price">${lineTotal.toFixed(2)} JOD</div>
-    </div>`;
-  }).join('');
-  updateTotals();
-}
-
-function updateTotals() {
-  const itemsTotal = cart.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
-  document.getElementById('sum-items').textContent    = itemsTotal.toFixed(2) + ' JOD';
-  document.getElementById('sum-delivery').textContent = deliveryFee > 0 ? deliveryFee.toFixed(2) + ' JOD' : (deliveryLabel ? 'مجاني' : '—');
-  document.getElementById('sum-total').textContent    = (itemsTotal + deliveryFee).toFixed(2) + ' JOD';
-}
-
-document.querySelectorAll('.delivery-option').forEach(opt => {
-  opt.addEventListener('click', () => {
-    document.querySelectorAll('.delivery-option').forEach(o => o.classList.remove('selected'));
-    opt.classList.add('selected');
-    const radio = opt.querySelector('input[type=radio]');
-    if (radio) radio.checked = true;
-    deliveryFee   = parseFloat(opt.dataset.fee) || 0;
-    deliveryLabel = opt.querySelector('.delivery-label')?.textContent || '';
-    updateTotals();
-
-    const addrField = document.getElementById('address-field');
-    if (radio && radio.value !== 'pickup') {
-      addrField.style.display = 'block';
-    } else {
-      addrField.style.display = 'none';
-      document.getElementById('co-address').value = '';
-    }
-  });
-});
-
-window.openContactSheet = function() {
-  const selectedOpt = document.querySelector('.delivery-option.selected');
-  const errEl = document.getElementById('co-err');
-  if (!selectedOpt) {
-    document.querySelector('.delivery-options').style.outline = '2px solid #f87171';
-    setTimeout(() => document.querySelector('.delivery-options').style.outline = '', 1800);
-    return;
-  }
-  const val = selectedOpt.querySelector('input').value;
-  const addrField = document.getElementById('address-field');
-  addrField.style.display = val !== 'pickup' ? 'block' : 'none';
-  if (val === 'pickup') document.getElementById('co-address').value = '';
-
-  const sheet = document.getElementById('contact-sheet');
-  const overlay = document.getElementById('contact-overlay');
-  sheet.style.display = 'block'; overlay.style.display = 'block';
-  document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => { requestAnimationFrame(() => sheet.classList.add('open')); });
-  setTimeout(() => document.getElementById('co-name').focus(), 400);
-};
-window.closeContactSheet = function() {
-  const sheet = document.getElementById('contact-sheet');
-  const overlay = document.getElementById('contact-overlay');
-  sheet.classList.remove('open');
-  setTimeout(() => { sheet.style.display='none'; overlay.style.display='none'; }, 380);
-  document.body.style.overflow = '';
-};
-
-window.placeOrder = async function() {
-  const name    = document.getElementById('co-name').value.trim();
-  const phone   = document.getElementById('co-phone').value.trim();
-  const email   = document.getElementById('co-email').value.trim();
-  const address = document.getElementById('co-address').value.trim();
-  const note    = document.getElementById('co-note').value.trim();
-  const errEl   = document.getElementById('co-err');
-  const btn     = document.getElementById('co-submit-btn');
-  const selectedOpt = document.querySelector('.delivery-option.selected');
-
-  errEl.textContent = '';
-
-  if (!cart.length) { errEl.textContent = 'السلة فارغة'; return; }
-  if (!name)        { errEl.textContent = 'الرجاء إدخال الاسم الكامل'; return; }
-  if (!phone)       { errEl.textContent = 'الرجاء إدخال رقم الهاتف'; return; }
-  if (!selectedOpt) { errEl.textContent = 'الرجاء اختيار طريقة الاستلام'; return; }
-
-  const delivery = selectedOpt.querySelector('input').value;
-  if (delivery !== 'pickup' && !address) {
-    errEl.textContent = 'الرجاء إدخال العنوان التفصيلي';
-    return;
-  }
-
-  btn.disabled = true; btn.textContent = 'جاري الإرسال...';
-
-  try {
-    const itemsTotal = cart.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
-    const total      = itemsTotal + deliveryFee;
-
-    await addDoc(collection(db, 'Orders'), {
-      customerName: name,
-      phone,
-      email,
-      address,
-      note,
-      deliveryMethod: deliveryLabel,
-      deliveryFee,
-      items: cart.map(i => ({
-        name:      i.name,
-        price:     i.price || 0,
-        qty:       i.qty || 1,
-        imageUrl:  i.img || '',
-        condition: i.condition || '',
-        platform:  i.platform || ''
-      })),
-      itemsTotal,
-      total,
-      status: 'جديد',
-      createdAt: serverTimestamp()
-    });
-
-    localStorage.setItem(CART_KEY, '[]');
-
-    closeContactSheet();
-    document.getElementById('co-main').style.display       = 'none';
-    document.querySelector('.co-page-title').style.display = 'none';
-    document.getElementById('co-success').style.display    = 'block';
-
-  } catch (err) {
-    errEl.textContent = 'خطأ في إرسال الطلب: ' + err.message;
-    btn.disabled = false; btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:7px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> إرسال الطلب';
-  }
-};
-
-renderItems();
-</script>
+<script type="module" src="js/checkout.js"></script>
 </body>
 </html>

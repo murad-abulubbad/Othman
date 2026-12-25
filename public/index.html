@@ -28,17 +28,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet" media="print" id="async-fonts">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Orbitron:wght@700;900&family=Lilita+One&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="css/parts/01-base.css?v=2">
 <link rel="stylesheet" href="css/parts/02-navbar.css?v=2">
-<link rel="stylesheet" href="css/parts/03-hero.css?v=2">
+<link rel="stylesheet" href="css/parts/03-hero.css?v=3">
 <link rel="stylesheet" href="css/parts/04-sections.css?v=2">
-<link rel="stylesheet" href="css/parts/05-cards.css?v=2">
+<link rel="stylesheet" href="css/parts/05-cards.css?v=3">
 <link rel="stylesheet" href="css/parts/06-cart-favorites.css?v=2">
-<link rel="stylesheet" href="css/parts/07-modals.css?v=2">
+<link rel="stylesheet" href="css/parts/07-modals.css?v=4">
 <link rel="stylesheet" href="css/parts/08-filters.css?v=2">
-<link rel="stylesheet" href="css/parts/09-responsive.css?v=2">
+<link rel="stylesheet" href="css/parts/09-responsive.css?v=3">
 </head>
 <body>
 
@@ -68,27 +68,27 @@
 
 <div id="toast"><span class="toast-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-14.5-14h-2V2H0v2h1.5l2.7 5.59L3.25 12c-.16.28-.25.61-.25.96C3 14.1 3.9 15 5 15h14v-2H5.42c-.14 0-.25-.11-.25-.25l.03-.12L6.1 11H19c.75 0 1.41-.41 1.75-1.03L23.7 4H4.21l-.71-2H2.5z"/></svg></span><span id="toast-msg">تمت الإضافة للسلة!</span></div>
 
-<div class="trailer-modal" id="trailer-modal" onclick="closeTrailer(event)">
+<div class="trailer-modal" id="trailer-modal" data-action="trailer-backdrop">
   <div class="trailer-box">
     <div class="trailer-head">
       <div class="trailer-title" id="trailer-title">Trailer</div>
-      <button class="trailer-close" onclick="closeTrailer()">×</button>
+      <button class="trailer-close" data-action="close-trailer">×</button>
     </div>
     <div class="trailer-frame-wrap" id="trailer-frame-wrap"></div>
   </div>
 </div>
 
-<div class="game-detail-modal" id="game-detail-modal" onclick="closeGameDetails(event)">
+<div class="game-detail-modal" id="game-detail-modal" data-action="detail-backdrop">
   <div class="game-detail-box" id="game-detail-box"></div>
 </div>
 
-<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-overlay" id="cart-overlay" data-action="close-cart"></div>
 
 <div id="cart-sidebar">
   <div class="cart-header">
 
     <div class="cart-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-left:6px"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-14.5-14h-2V2H0v2h1.5l2.7 5.59L3.25 12c-.16.28-.25.61-.25.96C3 14.1 3.9 15 5 15h14v-2H5.42c-.14 0-.25-.11-.25-.25l.03-.12L6.1 11H19c.75 0 1.41-.41 1.75-1.03L23.7 4H4.21l-.71-2H2.5z"/></svg> سلة التسوق</div>
-    <button class="cart-close" onclick="closeCart()">✕</button>
+    <button class="cart-close" data-action="close-cart">✕</button>
   </div>
   <div class="cart-items" id="cart-items-list">
     <div class="cart-empty">
@@ -104,7 +104,7 @@
       <div class="cart-total-price"><span id="cart-total">0</span> JOD</div>
     </div>
     <div class="cart-checkout-buttons">
-      <button type="button" class="cart-checkout-btn order-btn" onclick="location.href='checkout.html'">
+      <button type="button" class="cart-checkout-btn order-btn" data-action="checkout">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:6px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
         إرسال طلب
       </button>
@@ -115,7 +115,7 @@
 <div class="favorite-sidebar" id="favorite-sidebar">
   <div class="favorite-sidebar-header">
     <div class="favorite-sidebar-title">❤ المفضلات</div>
-    <button class="favorite-sidebar-close" onclick="closeFavoriteSidebar()">✕</button>
+    <button class="favorite-sidebar-close" data-action="close-favorites">✕</button>
   </div>
   <div class="favorite-sidebar-content" id="favorite-content">
     <div class="favorite-sidebar-empty">
@@ -126,7 +126,7 @@
   </div>
 </div>
 
-<button class="favorite-toggle-btn" onclick="toggleFavoriteSidebar()">
+<button class="favorite-toggle-btn" data-action="toggle-favorites">
   ❤
   <span class="favorite-toggle-badge" style="display:none">0</span>
 </button>
@@ -143,7 +143,7 @@
 </div>
 
 <nav id="navbar">
-  <button class="nav-hamburger" id="nav-hamburger" onclick="document.getElementById('cat-sidebar').classList.add('open');document.getElementById('cat-sidebar-overlay').classList.add('open')">
+  <button class="nav-hamburger" id="nav-hamburger" data-action="open-categories">
     <span></span><span></span><span></span>
   </button>
   <a href="#home" class="nav-logo">
@@ -156,16 +156,16 @@
   </a>
   <ul class="nav-links" id="nav-links">
   </ul>
-  <button class="nav-cart-btn" onclick="openCart()">
+  <button class="nav-cart-btn" data-action="open-cart">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-14.5-14h-2V2H0v2h1.5l2.7 5.59L3.25 12c-.16.28-.25.61-.25.96C3 14.1 3.9 15 5 15h14v-2H5.42c-.14 0-.25-.11-.25-.25l.03-.12L6.1 11H19c.75 0 1.41-.41 1.75-1.03L23.7 4H4.21l-.71-2H2.5z"/></svg> السلة <span class="cart-badge" id="nav-cart-count">0</span>
   </button>
 </nav>
 
-<div class="cat-sidebar-overlay" id="cat-sidebar-overlay" onclick="this.classList.remove('open');document.getElementById('cat-sidebar').classList.remove('open')"></div>
+<div class="cat-sidebar-overlay" id="cat-sidebar-overlay" data-action="close-categories"></div>
 <div class="cat-sidebar" id="cat-sidebar">
   <div class="cat-sidebar-header">
     <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-left:5px"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg> الأقسام</h3>
-    <button onclick="document.getElementById('cat-sidebar').classList.remove('open');document.getElementById('cat-sidebar-overlay').classList.remove('open')">&times;</button>
+    <button data-action="close-categories">&times;</button>
   </div>
   <div class="cat-sidebar-list" id="cat-sidebar-list">
   </div>
@@ -174,7 +174,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.02 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.06.8.8-2.97-.2-.32A8.19 8.19 0 0 1 3.8 12c0-4.54 3.7-8.24 8.26-8.24M9.13 7.83c.21 0 .46.03.66.17.22.15.37.34.51.56.04.06.09.13.12.2.12.22.25.47.22.71-.04.4-.35.59-.56.74-.14.1-.27.2-.28.38-.01.18.05.28.15.43.25.36.55.7.88 1 .47.43 1 .78 1.58 1.04.23.1.4.05.55-.13.15-.18.26-.39.43-.57.16-.18.37-.23.6-.1.24.13 1.01.48 1.18.57.17.09.29.14.33.22.05.09.03.53-.13 1.04-.16.51-.94.98-1.32 1.08-.42.11-.9.03-1.55-.24-.98-.4-1.78-1.04-2.45-1.84-1.13-1.33-1.82-2.75-1.73-3.98.04-.56.32-.98.68-1.25.14-.1.29-.16.45-.16z"/></svg>
       واتساب
     </a>
-    <a href="tel:+96277556040" class="cat-sidebar-contact-item">
+    <a href="tel:+962775560404" class="cat-sidebar-contact-item">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
       +962 7 7556 0404
     </a>
@@ -198,6 +198,12 @@
   </div>
 
   <div class="hero-content">
+    <div class="home-search" id="home-search" role="search">
+      <svg class="home-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input type="search" id="home-search-input" placeholder="ابحث عن لعبة أو جهاز..." aria-label="البحث في كل المنتجات" autocomplete="off" enterkeyhint="search" maxlength="60">
+      <button type="button" class="home-search-clear" id="home-search-clear" aria-label="مسح البحث" hidden>×</button>
+      <div class="home-search-results" id="home-search-results" aria-live="polite" hidden></div>
+    </div>
     <div style="position:relative;display:inline-block;">
       <span class="hero-logo-orbit"></span>
       <span class="hero-logo-orbit orbit2"></span>
@@ -208,7 +214,7 @@
     <div class="hero-btns">
       <a href="#sections" class="btn-red" style="text-decoration:none;padding:14px 35px;border-radius:6px;font-weight:700;display:inline-block;">تصفح الأقسام</a>
     </div>
-    <button class="social-offer-bait" onclick="document.getElementById('social-popup').classList.add('open')">
+    <button class="social-offer-bait" data-action="open-social">
       <span class="social-offer-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/></svg></span>
       <span class="social-offer-text">
         <span style="font-size:1rem;letter-spacing:1px;">تابعنا على صفحاتنا</span>
@@ -216,9 +222,9 @@
       <span class="social-offer-arrow">↢</span>
     </button>
 
-    <div id="social-popup" class="social-popup-overlay" onclick="if(event.target===this)this.classList.remove('open')">
+    <div id="social-popup" class="social-popup-overlay" data-action="social-backdrop">
       <div class="social-popup">
-        <button class="social-popup-close" onclick="this.closest('.social-popup-overlay').classList.remove('open')">&times;</button>
+        <button class="social-popup-close" data-action="close-social">&times;</button>
         <h3 class="social-popup-title">تابعنا على منصاتنا</h3>
         <p class="social-popup-sub">FOLLOW US ON SOCIAL MEDIA</p>
         <div class="social-popup-links">
@@ -296,7 +302,7 @@
 <div id="dynamic-sections"></div>
 
 <div id="back-home-wrap">
-  <button class="page-back-btn bottom" onclick="navigateToPage('home')">
+  <button class="page-back-btn bottom" data-action="home">
     <span style="font-size:1.1rem">←</span> العودة للرئيسية
   </button>
 </div>
@@ -324,45 +330,11 @@
     </a>
   </div>
   <p class="footer-copy">© 2025 عثمان للألعاب — جميع الحقوق محفوظة</p>
-  <a href="admin.html" style="display:inline-block;margin-top:14px;font-size:.7rem;color:rgba(255,255,255,.18);text-decoration:none;letter-spacing:1px;transition:color .2s"
-     onmouseover="this.style.color='rgba(255,255,255,.55)'" onmouseout="this.style.color='rgba(255,255,255,.18)'">
+  <a href="admin.html" style="display:inline-block;margin-top:14px;font-size:.7rem;color:rgba(255,255,255,.18);text-decoration:none;letter-spacing:1px;transition:color .2s" class="admin-link">
     ⚙ ADMIN
   </a>
 </footer>
 
-<div id="order-modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9000;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#13131f;border:1px solid rgba(42,140,255,.25);border-radius:16px;padding:28px 26px;width:min(420px,100%);max-height:90vh;overflow-y:auto;direction:rtl">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <h3 style="margin:0;font-size:1.1rem;color:#60a5fa">📦 تأكيد الطلب</h3>
-      <button onclick="closeOrderModal()" style="background:none;border:none;color:rgba(255,255,255,.5);font-size:1.3rem;cursor:pointer;padding:4px">✕</button>
-    </div>
-    <div id="order-modal-items" style="background:rgba(255,255,255,.04);border-radius:10px;padding:12px;margin-bottom:18px;max-height:180px;overflow-y:auto;font-size:.84rem"></div>
-    <div style="display:flex;flex-direction:column;gap:13px">
-      <div>
-        <label style="display:block;font-size:.78rem;opacity:.6;margin-bottom:5px">الاسم الكامل *</label>
-        <input id="order-name" type="text" placeholder="محمد عثمان" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#fff;padding:10px 14px;font-family:inherit;font-size:.9rem;outline:none">
-      </div>
-      <div>
-        <label style="display:block;font-size:.78rem;opacity:.6;margin-bottom:5px">رقم الهاتف *</label>
-        <input id="order-phone" type="tel" placeholder="07XXXXXXXX" dir="ltr" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#fff;padding:10px 14px;font-family:inherit;font-size:.9rem;outline:none;text-align:right">
-      </div>
-      <div>
-        <label style="display:block;font-size:.78rem;opacity:.6;margin-bottom:5px">العنوان / المنطقة</label>
-        <input id="order-address" type="text" placeholder="عمّان، الزرقاء، إربد..." style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#fff;padding:10px 14px;font-family:inherit;font-size:.9rem;outline:none">
-      </div>
-      <div>
-        <label style="display:block;font-size:.78rem;opacity:.6;margin-bottom:5px">ملاحظات إضافية</label>
-        <textarea id="order-note" placeholder="أي تفاصيل تريد إضافتها..." rows="3" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#fff;padding:10px 14px;font-family:inherit;font-size:.9rem;outline:none;resize:vertical"></textarea>
-      </div>
-    </div>
-    <div id="order-modal-err" style="color:#ff4466;font-size:.82rem;min-height:18px;margin:8px 0 0"></div>
-    <div style="display:flex;gap:10px;margin-top:18px">
-      <button onclick="closeOrderModal()" style="flex:1;padding:11px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);font-family:inherit;font-size:.9rem;cursor:pointer">إلغاء</button>
-      <button id="order-submit-btn" onclick="submitOrder()" style="flex:2;padding:11px;border-radius:9px;border:none;background:linear-gradient(135deg,#0066e6,#2a8cff);color:#fff;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer">✅ إرسال الطلب</button>
-    </div>
-  </div>
-</div>
-
-<script type="module" src="js/app.js?v=44"></script>
+<script type="module" src="js/app.js?v=47"></script>
 </body>
 </html>

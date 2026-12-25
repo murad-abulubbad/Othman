@@ -23,5 +23,4 @@ const write = (key, data) => withStore('readwrite', s => s.put(data, key))
 
 export const readCatalog  = () => read('catalog');
 export const writeCatalog = data => write('catalog', data);
-export const readOrders   = () => read('orders');
-export const writeOrders  = data => write('orders', data);
+withStore('readwrite', store => store.delete('orders')).catch(() => {});

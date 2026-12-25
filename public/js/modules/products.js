@@ -1,5 +1,5 @@
 import { itemImagesMap, detailGallery } from './state.js';
-import { escapeHtml, parsePriceValue, encodeOnclick, buildImageKey, isSoldOut } from './utils.js';
+import { escapeHtml, priceMarkup, parsePriceValue, encodeOnclick, buildImageKey, isSoldOut, whatsappButton, callButton } from './utils.js';
 import { getFavoriteLookup } from './favorites.js';
 
 const CART_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-14.5-14h-2V2H0v2h1.5l2.7 5.59L3.25 12c-.16.28-.25.61-.25.96C3 14.1 3.9 15 5 15h14v-2H5.42c-.14 0-.25-.11-.25-.25l.03-.12L6.1 11H19c.75 0 1.41-.41 1.75-1.03L23.7 4H4.21l-.71-2H2.5z"/></svg>`;
@@ -8,14 +8,12 @@ const HEART_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="cu
 const PLAY_BIG_SVG = `<svg width='14' height='14' viewBox='0 0 24 24' fill='currentColor'><path d='M8 5v14l11-7z'/></svg>`;
 const CART_BIG_SVG = `<svg width='14' height='14' viewBox='0 0 24 24' fill='currentColor'><path d='M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-14.5-14h-2V2H0v2h1.5l2.7 5.59L3.25 12c-.16.28-.25.61-.25.96C3 14.1 3.9 15 5 15h14v-2H5.42c-.14 0-.25-.11-.25-.25l.03-.12L6.1 11H19c.75 0 1.41-.41 1.75-1.03L23.7 4H4.21l-.71-2H2.5z'/></svg>`;
 
-const NO_IMAGE_FALLBACK = "this.style.objectFit='cover';this.src='images/logo.jpg'";
-
 export function renderGameGrid(targetId, games, platform, color) {
   const grid = document.getElementById(targetId);
   if (!grid) return;
 
   const isPS5 = platform === 'PS5';
-  const platformColor = color || (isPS5 ? '#2A8CFF' : '#CC0000');
+  const platformColor = /^#[0-9a-f]{6}$/i.test(color) ? color : (isPS5 ? '#2A8CFF' : '#CC0000');
   const platformStyle = platform
     ? `style="background:${platformColor};color:#fff;box-shadow:0 0 10px ${platformColor}80"`
     : '';
@@ -23,7 +21,7 @@ export function renderGameGrid(targetId, games, platform, color) {
   const showPlatformBadge = platform && platform !== 'Other' && platform !== 'أخرى';
 
   grid.innerHTML = games.map(g => {
-    const condition = g.condition || 'مستعمل';
+    const condition = g.contactOnly ? '' : g.condition || 'مستعمل';
     const conditionClass = condition === 'جديد' ? ' is-new' : '';
     const isOutOfStock = isSoldOut(g);
 
@@ -32,6 +30,7 @@ export function renderGameGrid(targetId, games, platform, color) {
     itemImagesMap[itemKey] = imagesArray;
 
     const detailData = encodeOnclick({
+      id: g.id,
       name: g.name,
       img: g.img,
       _imgKey: itemKey,
@@ -44,9 +43,11 @@ export function renderGameGrid(targetId, games, platform, color) {
       discountPrice: g.discountPrice,
       description: g.description,
       platform,
+      contactOnly: g.contactOnly,
       quantity: g.quantity
     });
     const cartData = encodeOnclick({
+      id: g.id,
       name: g.name,
       price: g.price,
       priceLabel: g.priceLabel || '',
@@ -64,33 +65,33 @@ export function renderGameGrid(targetId, games, platform, color) {
     });
 
     const trailerButton = g.trailer
-      ? `<button class="image-card-trailer" onclick="openTrailerFromEncoded('${trailerData}'); event.stopPropagation();">${PLAY_ICON_SVG} تريلر</button>`
+      ? `<button class="image-card-trailer" data-action="trailer" data-value="${trailerData}">${PLAY_ICON_SVG} تريلر</button>`
       : '';
 
     const hasDiscount = g.originalPrice && g.discountPrice && g.discountPrice < g.originalPrice;
     let priceHtml;
     if (g.priceLabel) {
-      priceHtml = `<div class="image-card-price image-card-price-text">${g.priceLabel}</div>`;
+      priceHtml = `<div class="image-card-price image-card-price-text${g.contactOnly ? ' is-contact' : ''}">${priceMarkup(g.priceLabel)}</div>`;
     } else if (hasDiscount) {
-      priceHtml = `<div class="image-card-price"><span style="text-decoration:line-through;opacity:.6;font-size:.85em">${g.originalPrice}</span> <span style="color:#ff4444;font-weight:bold">${g.discountPrice}</span> <span style="font-size:.55em;opacity:.55">JOD</span></div>`;
+      priceHtml = `<div class="image-card-price"><span style="text-decoration:line-through;opacity:.6;font-size:.85em">${escapeHtml(g.originalPrice)}</span> <span style="color:#ff4444;font-weight:bold">${escapeHtml(g.discountPrice)}</span> <span style="font-size:.55em;opacity:.55">JOD</span></div>`;
     } else {
-      priceHtml = `<div class="image-card-price">${g.price} <span style="font-size:.55em;opacity:.55">JOD</span></div>`;
+      priceHtml = `<div class="image-card-price">${escapeHtml(g.price)} <span style="font-size:.55em;opacity:.55">JOD</span></div>`;
     }
 
-    const addButton = (g.price > 0 || g.priceLabel) && !isOutOfStock
-      ? `<button class="image-card-add" onclick="addGameToCartFromEncoded('${cartData}', this); event.stopPropagation();">${CART_ICON_SVG} أضف</button>`
+    const addButton = g.contactOnly ? whatsappButton(g.name) : (g.price > 0 || g.priceLabel) && !isOutOfStock
+      ? `<button class="image-card-add" data-action="add" data-value="${cartData}">${CART_ICON_SVG} أضف</button>`
       : '';
 
     const isFav = favoriteLookup.has(`${g.name}::${platform || ''}`);
     const genreText = Array.isArray(g.genre) ? g.genre.join(' · ') : (g.genre || ' ');
 
     return `
-    <div class="image-card${isPS5 ? ' is-ps5' : ''}${isOutOfStock ? ' is-out-of-stock' : ''}" data-item-id="${g.id || ''}" onclick="openGameDetails(JSON.parse(decodeURIComponent('${detailData}')))">
+    <div class="image-card${isPS5 ? ' is-ps5' : ''}${isOutOfStock ? ' is-out-of-stock' : ''}" data-item-id="${escapeHtml(g.id || '')}" data-action="details" data-value="${detailData}">
       <div class="image-card-imgwrap">
-        ${showPlatformBadge ? `<span class="image-card-platform" ${platformStyle}>${platform}</span>` : ''}
-        <span class="product-condition-badge${conditionClass}">${condition}</span>
+        ${showPlatformBadge ? `<span class="image-card-platform" ${platformStyle}>${escapeHtml(platform)}</span>` : ''}
+        ${condition ? `<span class="product-condition-badge${conditionClass}">${escapeHtml(condition)}</span>` : ''}
         ${isOutOfStock ? '<span class="out-of-stock-badge">نفذت الكمية</span>' : ''}
-        <img class="image-card-img" src="${g.img}" alt="${escapeHtml(g.name)}" loading="lazy" decoding="async" fetchpriority="low" onerror="${NO_IMAGE_FALLBACK}"/>
+        <img class="image-card-img" src="${escapeHtml(g.img)}" alt="${escapeHtml(g.name)}" loading="lazy" decoding="async" fetchpriority="low"/>
       </div>
       <div class="image-card-body">
         <div class="image-card-title">${escapeHtml(g.name)}</div>
@@ -98,7 +99,7 @@ export function renderGameGrid(targetId, games, platform, color) {
         <div class="image-card-bottom">
           ${priceHtml}
           <div class="image-card-actions">
-            <button class="favorite-btn${isFav ? ' active' : ''}" onclick="toggleFavorite(this, '${detailData}'); event.stopPropagation();">${HEART_ICON_SVG}</button>
+            <button class="favorite-btn${isFav ? ' active' : ''}" data-action="favorite" data-value="${detailData}">${HEART_ICON_SVG}</button>
             ${trailerButton}
             ${addButton}
           </div>
@@ -115,36 +116,60 @@ export function renderGameGrid(targetId, games, platform, color) {
   });
 }
 
-export function showDetailImage(index) {
-  if (!detailGallery.images.length) return;
+// Slide an arrow or thumbnail is heading to; null while the customer swipes freely.
+let slideTarget = null;
+
+function markDetailImage(index) {
   detailGallery.index = index;
-  const mainImg = document.getElementById('detail-main-image');
-  if (mainImg) mainImg.src = detailGallery.images[index];
-  document.querySelectorAll('.detail-thumb').forEach((t, i) => {
-    t.classList.toggle('active', i === index);
+  document.querySelectorAll('.detail-slide, .detail-thumb').forEach((el) => {
+    el.classList.toggle('active', Number(el.dataset.value) === index);
   });
-  updateGalleryNavButtons();
+  const counter = document.getElementById('detail-counter');
+  if (counter) counter.textContent = `صورة ${index + 1} من ${detailGallery.images.length}`;
+}
+
+export function showDetailImage(index) {
+  const track = document.getElementById('detail-track');
+  if (!track || !detailGallery.images[index]) return;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  track.classList.remove('hint');
+  slideTarget = index;
+  markDetailImage(index);
+  track.scrollTo({
+    left: index * track.querySelector('.detail-slide').offsetWidth,
+    behavior: calm ? 'auto' : 'smooth'
+  });
 }
 
 export function nextDetailImage() {
-  if (!detailGallery.images.length) return;
-  const nextIndex = (detailGallery.index + 1) % detailGallery.images.length;
-  showDetailImage(nextIndex);
+  showDetailImage((detailGallery.index + 1) % detailGallery.images.length);
 }
 
 export function prevDetailImage() {
-  if (!detailGallery.images.length) return;
-  const prevIndex = (detailGallery.index - 1 + detailGallery.images.length) % detailGallery.images.length;
-  showDetailImage(prevIndex);
+  const count = detailGallery.images.length;
+  showDetailImage((detailGallery.index - 1 + count) % count);
 }
 
-function updateGalleryNavButtons() {
-  const prevBtn = document.querySelector('.gallery-nav.prev');
-  const nextBtn = document.querySelector('.gallery-nav.next');
-  if (prevBtn && nextBtn) {
-    prevBtn.disabled = false;
-    nextBtn.disabled = false;
-  }
+function initDetailGallery() {
+  slideTarget = null;
+  const track = document.getElementById('detail-track');
+  if (!track) return;
+
+  track.addEventListener('scroll', () => {
+    const index = Math.round(track.scrollLeft / track.querySelector('.detail-slide').offsetWidth);
+    if (slideTarget !== null) {
+      if (index === slideTarget) slideTarget = null;
+      return;
+    }
+    if (index !== detailGallery.index && detailGallery.images[index]) markDetailImage(index);
+  }, { passive: true });
+
+  const takeOver = () => {
+    slideTarget = null;
+    track.classList.remove('hint');
+  };
+  track.addEventListener('pointerdown', takeOver, { passive: true });
+  track.addEventListener('wheel', takeOver, { passive: true });
 }
 
 export function openGameDetails(game) {
@@ -176,23 +201,30 @@ export function openGameDetails(game) {
 
   let galleryHtml;
   if (detailGallery.images.length > 1) {
+    const picture = (src, alt) => `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" draggable="false"/>`;
     galleryHtml = `
-      <div class="detail-gallery">
+      <div class="detail-gallery" dir="ltr">
         <div class="detail-gallery-main">
-          <button class="gallery-nav prev" onclick="prevDetailImage()">&#8249;</button>
-          <img id="detail-main-image" src="${escapeHtml(detailGallery.images[0])}" alt="${escapeHtml(game.name)}"
-               onerror="this.closest('.game-detail-cover').classList.add('no-image');this.outerHTML='<span class=&quot;game-detail-cover-icon&quot;>${escapeHtml(iconText)}</span>'"/>
-          <button class="gallery-nav next" onclick="nextDetailImage()">&#8250;</button>
+          <button class="gallery-nav prev" data-action="previous" aria-label="الصورة السابقة">&#8249;</button>
+          <div class="detail-track hint" id="detail-track">
+            ${detailGallery.images.map((src, i) => `<div class="detail-slide${i ? '' : ' active'}" data-value="${i}">${picture(src, `${game.name} - صورة ${i + 1}`)}</div>`).join('')}
+          </div>
+          <button class="gallery-nav next" data-action="next" aria-label="الصورة التالية">&#8250;</button>
+        </div>
+        <div class="detail-counter" id="detail-counter" dir="rtl">صورة 1 من ${detailGallery.images.length}</div>
+        <div class="detail-gallery-thumbs">
+          ${detailGallery.images.map((src, i) => `<button class="detail-thumb${i ? '' : ' active'}" data-action="show-image" data-value="${i}" aria-label="صورة ${i + 1}">${picture(src, '')}</button>`).join('')}
         </div>
       </div>`;
   } else if (game.img) {
     galleryHtml = `<img src="${escapeHtml(game.img)}" alt="${escapeHtml(game.name)}"
-               onerror="this.closest('.game-detail-cover').classList.add('no-image');this.outerHTML='<span class=&quot;game-detail-cover-icon&quot;>${escapeHtml(iconText)}</span>'"/>`;
+               data-cover-icon="${escapeHtml(iconText)}"/>`;
   } else {
     galleryHtml = `<span class="game-detail-cover-icon">${escapeHtml(iconText)}</span>`;
   }
 
   const cartData = encodeOnclick({
+    id: game.id,
     name: game.name,
     price: hasNumericPrice ? Number(game.price || 0) : parsePriceValue(priceText),
     priceLabel: game.priceLabel || (!hasNumericPrice && priceText ? priceText : ''),
@@ -209,18 +241,21 @@ export function openGameDetails(game) {
   const isFav = favLookup.has(`${game.name}::${game.platform || ''}`);
 
   const trailerAction = game.trailer
-    ? `<button class="image-card-trailer" onclick="openTrailerFromEncoded('${encodeOnclick({ id: game.trailer, title: game.name, provider: game.trailerProvider || 'youtube' })}'); event.stopPropagation();">${PLAY_BIG_SVG} مشاهدة التريلر</button>`
+    ? `<button class="image-card-trailer" data-action="trailer" data-value="${encodeOnclick({ id: game.trailer, title: game.name, provider: game.trailerProvider || 'youtube' })}">${PLAY_BIG_SVG} مشاهدة التريلر</button>`
     : '';
 
   const isOutOfStock = isSoldOut(game);
 
-  const addAction = isOutOfStock
+  const addAction = game.contactOnly
+    ? whatsappButton(game.name) + callButton()
+    : isOutOfStock
     ? `<span class="detail-sold-out">نفذت الكمية</span>`
     : (game.canAdd !== false && (hasNumericPrice || game.priceLabel || game.addable)
-        ? `<button class="image-card-add" onclick="addGameToCartFromEncoded('${cartData}', this); event.stopPropagation();">${CART_BIG_SVG} أضف للسلة</button>`
+        ? `<button class="image-card-add" data-action="add" data-value="${cartData}">${CART_BIG_SVG} أضف للسلة</button>`
         : '');
 
   const detailDataForFav = encodeOnclick({
+    id: game.id,
     name: game.name,
     price: hasNumericPrice ? Number(game.price || 0) : 0,
     priceLabel: game.priceLabel || '',
@@ -228,11 +263,12 @@ export function openGameDetails(game) {
     icon: iconText,
     kind: game.kind || 'item',
     platform: game.platform || null,
+    contactOnly: game.contactOnly,
     condition: game.condition || ''
   });
 
   box.innerHTML = `
-    <button class="game-detail-close" onclick="closeGameDetails()">×</button>
+    <button class="game-detail-close" data-action="close-details">×</button>
     <div class="game-detail-cover${game.img ? '' : ' no-image'}${detailGallery.images.length > 1 ? ' has-gallery' : ''}">
       ${detailLabel ? `<span class="game-detail-platform">${escapeHtml(detailLabel)}</span>` : ''}
       ${galleryHtml}
@@ -242,14 +278,15 @@ export function openGameDetails(game) {
       ${game.condition ? `<div class="game-detail-condition${game.condition === 'جديد' ? ' is-new' : ''}">${escapeHtml(game.condition)}</div>` : ''}
       <div class="game-detail-name">${escapeHtml(game.name)}</div>
       <div class="game-detail-genre">${escapeHtml(genreText)}</div>
-      <div class="game-detail-price">${game.priceLabel ? priceText : escapeHtml(priceText)}</div>
+      <div class="game-detail-price${game.contactOnly ? ' is-contact' : ''}">${priceMarkup(priceText)}</div>
       ${descText ? `<div class="game-detail-desc">${escapeHtml(descText)}</div>` : ''}
       <div class="game-detail-actions">
-        <button class="favorite-btn${isFav ? ' active' : ''}" onclick="toggleFavorite(this, '${detailDataForFav}'); event.stopPropagation();" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}">${HEART_ICON_SVG}</button>
+        <button class="favorite-btn${isFav ? ' active' : ''}" data-action="favorite" data-value="${detailDataForFav}" title="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}">${HEART_ICON_SVG}</button>
         ${trailerAction}
         ${addAction}
       </div>
     </div>`;
+  initDetailGallery();
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
 }

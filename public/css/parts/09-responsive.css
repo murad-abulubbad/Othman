@@ -263,11 +263,7 @@
 
   .game-detail-cover { max-height: 220px; height: auto; }
   .game-detail-cover img { max-height: 220px; padding: 6px; }
-  .game-detail-cover.has-gallery {
-    min-height: 280px; max-height: none;
-  }
-  .detail-gallery-main { min-height: 0; padding: 10px; }
-  .detail-gallery-main img { max-height: 220px; }
+  .game-detail-cover.has-gallery { max-height: none; }
   .game-detail-name { font-size: 1.3rem; }
   .game-detail-price { font-size: 1.1rem; padding: 6px 14px; }
   .game-detail-actions .image-card-add,

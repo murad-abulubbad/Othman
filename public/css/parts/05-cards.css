@@ -290,3 +290,18 @@
   40%  { transform: scale(1.08); box-shadow: 0 0 0 10px rgba(0,184,58,0.0); }
   100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(0,184,58,0); }
 }
+
+.contact-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 6px 12px;
+  border-radius: 8px; color: #fff;
+  font-family: 'Cairo', sans-serif; font-size: 0.8rem; font-weight: 700;
+  text-decoration: none; white-space: nowrap;
+  touch-action: manipulation;
+}
+.contact-wa   { background: #0f7a4d; }
+.contact-call { background: linear-gradient(135deg, var(--blue), #0044a8); }
+.favorite-item .contact-btn { width: 100%; margin-top: 8px; }
+.game-detail-actions .contact-btn { min-height: 46px; padding: 10px 22px; font-size: 0.95rem; }
+.image-card-price.image-card-price-text.is-contact,
+.game-detail-price.is-contact { font-family: 'Cairo', sans-serif; font-size: 0.95rem; letter-spacing: 0; }

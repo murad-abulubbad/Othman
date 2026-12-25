@@ -2,7 +2,6 @@ import { db } from '../firebase.js';
 import {
   collection, query, where, orderBy, limit, getDocs, getCountFromServer
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-import { readOrders, writeOrders } from './cache.js';
 
 const ORDERS_TTL = 30 * 60 * 1000;
 export const MAX_ORDERS = 500;
@@ -41,10 +40,6 @@ export async function loadSales(force, onChange) {
   if (busy) return;
   busy = true;
   try {
-    if (!sales) {
-      const saved = await readOrders();
-      if (saved?.counts) { sales = saved; onChange(); }
-    }
     const orders = collection(db, 'Orders');
     const [total, ...each] = (await Promise.all([
       getCountFromServer(orders),
@@ -66,7 +61,6 @@ export async function loadSales(force, onChange) {
       capped: snap.docs.length === MAX_ORDERS, orders: snap.docs.map(d => slim(d.id, d.data()))
     };
     failed = false;
-    writeOrders(sales);
   } catch (err) {
     console.warn('Sales not loaded:', err.message);
     failed = true;
@@ -86,7 +80,6 @@ export function orderChanged(id, from, to) {
   else sales.total--;
   if (to) sales.orders.forEach(o => { if (o.id === id) o.status = to; });
   else sales.orders = sales.orders.filter(o => o.id !== id);
-  writeOrders(sales);
 }
 
 export function setDays(n) {

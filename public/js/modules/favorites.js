@@ -1,5 +1,6 @@
+import { navigateToPage } from './router.js';
 import { getFavorites, setFavorites } from './state.js';
-import { decodeOnclick, encodeOnclick, escapeHtml } from './utils.js';
+import { decodeOnclick, encodeOnclick, escapeHtml, whatsappButton } from './utils.js';
 
 const EMPTY_FAVORITES_HTML = `
   <div class="favorite-sidebar-empty">
@@ -88,23 +89,24 @@ export function renderFavorites() {
 
   content.innerHTML = favorites.map(f => {
     const cartData = encodeOnclick({
+      id: f.id,
       name: f.name, price: f.price || 0, priceLabel: f.priceLabel || '',
       img: f.img || '', icon: '', kind: f.kind || 'item',
       platform: f.platform || '', condition: f.condition || ''
     });
-    const canAdd = f.price > 0 || f.priceLabel;
-    const safeName = String(f.name).replace(/'/g, "\\'");
-    const safePlatform = String(f.platform || '').replace(/'/g, "\\'");
+    const canAdd = !f.contactOnly && (f.price > 0 || f.priceLabel);
+    const identity = encodeOnclick({ name: f.name, platform: f.platform });
     return `
     <div class="favorite-item">
-      ${f.img ? `<img class="favorite-item-img" src="${escapeHtml(f.img)}" alt="${escapeHtml(f.name)}" onerror="this.style.display='none'"/>` : ''}
+      ${f.img ? `<img class="favorite-item-img" src="${escapeHtml(f.img)}" alt="${escapeHtml(f.name)}"/>` : ''}
       <div class="favorite-item-info">
         <div class="favorite-item-name">${escapeHtml(f.name)}</div>
-        ${f.price ? `<div class="favorite-item-price">${f.price} JOD</div>` : ''}
+        ${f.price ? `<div class="favorite-item-price">${escapeHtml(f.price)} JOD</div>` : ''}
         ${f.platform ? `<div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-top:2px;">${escapeHtml(f.platform)}</div>` : ''}
-        ${canAdd ? `<button class="image-card-add" style="margin-top:8px;width:100%;justify-content:center;" onclick="addGameToCartFromEncoded('${cartData}', this)">${ADD_TO_CART_SVG} أضف للسلة</button>` : ''}
+        ${canAdd ? `<button class="image-card-add" style="margin-top:8px;width:100%;justify-content:center;" data-action="add" data-value="${cartData}">${ADD_TO_CART_SVG} أضف للسلة</button>` : ''}
+        ${f.contactOnly ? whatsappButton(f.name) : ''}
       </div>
-      <button class="favorite-item-remove" onclick="removeFavorite('${safeName}', '${safePlatform}')">✕</button>
+      <button class="favorite-item-remove" data-action="remove-favorite" data-value="${identity}">✕</button>
     </div>`;
   }).join('');
 }
@@ -133,7 +135,7 @@ export function goToFavoriteItem(name) {
   });
 
   if (!targetSection) return;
-  window.navigateToPage?.(targetSection.id);
+  navigateToPage(targetSection.id);
 
   setTimeout(() => {
     if (!targetCard) return;

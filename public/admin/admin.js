@@ -84,6 +84,7 @@ function catById(id) {
 }
 const isUncategorized = it => !catById(it.categoryID);
 const isSoldOut = it => it.quantity !== null && it.quantity !== undefined && Number(it.quantity) <= 0;
+const isService   = it => it.contactOnly === true;
 const hasDiscount = it => Number(it.discountPrice) > 0;
 const finalPrice  = it => Number(hasDiscount(it) ? it.discountPrice : it.originalPrice) || 0;
 const genresOf    = it => Array.isArray(it.genre) ? it.genre : (it.genre ? [it.genre] : []);
@@ -124,6 +125,12 @@ onAuthStateChanged(auth, (user) => {
   if (user) init();
   else { stopOrders(); $('admin-pass').value = ''; }
 });
+
+document.addEventListener('error', ({ target }) => {
+  if (target instanceof HTMLImageElement && target.hasAttribute('data-hide-on-error')) {
+    target.style.visibility = 'hidden';
+  }
+}, true);
 
 async function init() {
   history.replaceState(null, '');
@@ -410,12 +417,12 @@ function itemCard(it) {
   const cat = view.type === 'cat' ? '' : catById(it.categoryID)?.name;
   const off = hasDiscount(it) && Number(it.originalPrice) > Number(it.discountPrice)
     ? Math.round((1 - it.discountPrice / it.originalPrice) * 100) : 0;
-  const qty = out ? 'نفذ' : it.quantity == null ? 'غير محددة' : `الكمية ${Number(it.quantity)}`;
+  const qty = isService(it) ? 'خدمة' : out ? 'نفذ' : it.quantity == null ? 'غير محددة' : `الكمية ${Number(it.quantity)}`;
   return `
     <article class="card${out ? ' out' : ''}${sel ? ' sel' : ''}" data-item-edit="${id}">
       <label class="pick"><input type="checkbox" data-item-select="${id}" ${sel ? 'checked' : ''} aria-label="تحديد ${esc(it.name)}"></label>
       <div class="cover">
-        ${imagesOf(it)[0] ? `<img src="${esc(imagesOf(it)[0])}" alt="" loading="lazy" onerror="this.remove()">` : ''}
+        ${imagesOf(it)[0] ? `<img src="${esc(imagesOf(it)[0])}" alt="" loading="lazy" data-hide-on-error>` : ''}
         <div class="flags">
           ${out ? '<span class="flag flag-out">نفذ</span>' : ''}
           ${off ? `<span class="flag flag-off">خصم ${off}%</span>` : ''}
@@ -428,7 +435,7 @@ function itemCard(it) {
           <div class="meta">${[cat, it.condition].filter(Boolean).map(esc).join('، ')}</div>
         </div>
         <div class="buy">
-          <div class="price">${finalPrice(it)} <small>JOD</small>${hasDiscount(it) ? `<s>${esc(it.originalPrice)}</s>` : ''}</div>
+          <div class="price">${isService(it) ? '<small>بدون سعر</small>' : `${finalPrice(it)} <small>JOD</small>${hasDiscount(it) ? `<s>${esc(it.originalPrice)}</s>` : ''}`}</div>
           <span class="qty${out ? ' zero' : ''}">${qty}</span>
           <button class="icon-btn" data-item-del="${id}" title="حذف" aria-label="حذف ${esc(it.name)}">${icon('trash')}</button>
         </div>
@@ -660,11 +667,17 @@ function openItemPanel(item = null, catId = '', condition = 'مستعمل') {
   if (item) refreshOpenItem(form, item);
 }
 
+function syncServiceFields() {
+  const service = $('item-contactOnly').checked;
+  document.querySelectorAll('[data-priced-only]').forEach(el => { el.hidden = service; });
+}
+
 function fillForm(item, condition) {
   if (item) form.catId = item.categoryID || '';
   form.images = imagesOf(item);
   $('item-name').value            = item?.name || '';
-  $('item-originalPrice').value   = item?.originalPrice ?? '';
+  $('item-contactOnly').checked   = !!item && isService(item);
+  $('item-originalPrice').value   = item && !isService(item) ? (item.originalPrice ?? '') : '';
   $('item-discountPrice').value   = Number(item?.discountPrice) > 0 ? item.discountPrice : '';
   $('item-quantity').value        = item ? (item.quantity ?? '') : 1;
   $('item-description').value     = item?.description || '';
@@ -673,22 +686,25 @@ function fillForm(item, condition) {
   const cond = item?.condition || condition;
   document.querySelectorAll('[name="item-condition"]').forEach(r => { r.checked = r.value === cond; });
   renderGenreTags(item ? genresOf(item) : []);
+  syncServiceFields();
   renderShots();
   form.base = readForm();
 }
 
 function readForm() {
   const qty = $('item-quantity').value;
+  const service = $('item-contactOnly').checked;
   return {
     name:          $('item-name').value.trim(),
     imageUrl:      form.images[0] || '',
     images:        [...form.images],
     categoryID:    form.catId,
-    condition:     document.querySelector('[name="item-condition"]:checked')?.value || 'مستعمل',
-    genre:         [...document.querySelectorAll('#item-genre-wrap .genre-tag.active')].map(b => b.dataset.value),
-    quantity:      qty === '' ? null : Math.max(0, parseInt(qty) || 0),
-    originalPrice: parseFloat($('item-originalPrice').value) || 0,
-    discountPrice: parseFloat($('item-discountPrice').value) || 0,
+    contactOnly:   service,
+    condition:     service ? '' : document.querySelector('[name="item-condition"]:checked')?.value || 'مستعمل',
+    genre:         service ? [] : [...document.querySelectorAll('#item-genre-wrap .genre-tag.active')].map(b => b.dataset.value),
+    quantity:      service || qty === '' ? null : Math.max(0, parseInt(qty) || 0),
+    originalPrice: service ? 0 : parseFloat($('item-originalPrice').value) || 0,
+    discountPrice: service ? 0 : parseFloat($('item-discountPrice').value) || 0,
     description:     $('item-description').value.trim(),
     videoTrailerUrl: $('item-videoTrailerUrl').value.trim(),
     featured:        $('item-featured').checked,
@@ -810,9 +826,9 @@ async function saveItem(addAnother = false) {
   if (!id && !catById(data.categoryID)) { showCatPicker(true); return fail('اختر التصنيف', $('cat-pick-search')); }
   if (!id && !data.images.length)       return fail('أضف صورة واحدة على الأقل');
   if (!data.name)                       return fail('اكتب اسم المنتج', $('item-name'));
-  if (data.originalPrice <= 0)          return fail('اكتب السعر', $('item-originalPrice'));
+  if (!data.contactOnly && data.originalPrice <= 0)          return fail('اكتب السعر', $('item-originalPrice'));
   if (data.discountPrice > data.originalPrice) return fail('السعر بعد الخصم أكبر من السعر الأصلي', $('item-discountPrice'));
-  if (data.quantity === null && (!id || base.quantity !== null)) return fail('اكتب الكمية', $('item-quantity'));
+  if (!data.contactOnly && data.quantity === null && (!id || base.contactOnly || base.quantity !== null)) return fail('اكتب الكمية', $('item-quantity'));
 
   const changes = Object.fromEntries(Object.entries(data)
     .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(base[key])));
@@ -833,7 +849,12 @@ async function saveItem(addAnother = false) {
     catalogChanged();
     toast(id ? 'تم حفظ التعديل' : `تمت الإضافة إلى ${catById(data.categoryID).name}`);
     if (form === target) {
-      if (addAnother) openItemPanel(null, data.categoryID, data.condition);
+      if (addAnother) {
+        openItemPanel(null, data.categoryID, data.condition || undefined);
+        $('item-contactOnly').checked = data.contactOnly;
+        syncServiceFields();
+        form.base = readForm();
+      }
       else closeItemPanel(true);
     }
     render();
@@ -989,6 +1010,7 @@ $('cat-pick-search').addEventListener('keydown', e => {
 
 $('item-form').addEventListener('submit', e => { e.preventDefault(); saveItem(); });
 $('item-form').addEventListener('input', e => { if (form && e.target.id !== 'cat-pick-search') form.dirty = true; });
+$('item-contactOnly').addEventListener('change', () => { $('form-err').textContent = ''; syncServiceFields(); });
 $('item-image-file').addEventListener('change', e => { addImages(e.target.files); e.target.value = ''; });
 $('item-panel').addEventListener('mousedown', e => { if (e.target === $('item-panel')) closeItemPanel(); });
 document.addEventListener('keydown', e => {

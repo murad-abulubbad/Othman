@@ -1,4 +1,4 @@
-import { decodeOnclick, extractYouTubeId } from './utils.js';
+import { escapeHtml, decodeOnclick, extractYouTubeId } from './utils.js';
 
 const PLAY_SVG = `<svg width='12' height='12' viewBox='0 0 24 24' fill='currentColor'><path d='M8 5v14l11-7z'/></svg>`;
 
@@ -15,6 +15,7 @@ export function openTrailer(videoId, title, provider = 'youtube') {
   const titleEl = document.getElementById('trailer-title');
   if (!modal || !frameWrap) return;
 
+  if (typeof videoId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(videoId)) return;
   const isDailymotion = provider === 'dailymotion';
   const params = new URLSearchParams(isDailymotion
     ? { autoplay: '1', mute: '0' }
@@ -31,7 +32,7 @@ export function openTrailer(videoId, title, provider = 'youtube') {
   const youtubeWatchUrl = `https://www.youtube.com/watch?v=${videoId}`;
 
   frameWrap.innerHTML = `
-    <iframe src="${src}" title="${title}" referrerpolicy="strict-origin-when-cross-origin"
+    <iframe src="${src}" title="${escapeHtml(title)}" referrerpolicy="strict-origin-when-cross-origin"
             allow="autoplay; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>
     <div class="trailer-error-fallback" id="trailer-error">
       <strong>⚠️ لم يتم تشغيل الفيديو</strong>

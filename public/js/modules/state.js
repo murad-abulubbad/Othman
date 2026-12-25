@@ -34,6 +34,21 @@ export const catPageTitles = window._catPageTitles = window._catPageTitles || {}
 
 export const catItems = window._catItems = window._catItems || {};
 
+export function findItemId({ name, img, condition }) {
+  const same = Object.values(catItems).flat().filter(i => i.name === name);
+  const hit  = same.find(i => img && i.img === img)
+    || (same.length === 1 ? same[0] : same.find(i => i.condition === condition));
+  return hit?.id || null;
+}
+
+// Carts saved before products carried an id.
+export function linkCartToCatalog() {
+  const old = cart.filter(i => !i.id);
+  if (!old.length) return;
+  old.forEach(i => { i.id = findItemId(i); });
+  saveCart();
+}
+
 export const PAGE_TITLES = { home: 'الرئيسية' };
 export const PAGE_IDS = [];
 

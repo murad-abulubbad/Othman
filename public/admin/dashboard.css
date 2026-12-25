@@ -247,6 +247,7 @@
 .tick .i{width:15px;height:15px}
 .active .tick{background:var(--blue-d);border-color:transparent;color:#fff}
 .check{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;font-size:.92rem}
+.check-service{margin-bottom:20px}
 .check input{width:20px;height:20px;accent-color:var(--blue)}
 .check small{display:block;color:var(--mute);font-weight:400;font-size:.8rem}
 

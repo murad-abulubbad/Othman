@@ -1,8 +1,6 @@
-import { cart, saveCart, PAGE_TITLES } from './state.js';
-import { decodeOnclick, isSoldOut } from './utils.js';
+import { cart, saveCart, findItemId, PAGE_TITLES } from './state.js';
+import { escapeHtml, priceMarkup, decodeOnclick, isSoldOut } from './utils.js';
 import { showCartToast, showToast } from './toast.js';
-import { db } from '../../firebase.js';
-import { collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 function getCurrentCartSection() {
   const activeSection = document.querySelector('section.page-active');
@@ -21,10 +19,12 @@ export function addToCart(arg1, price, icon) {
     showToast('نفذت الكمية من هذا المنتج', '⚠️');
     return false;
   }
+  const itemId = item.id || findItemId(item);
   const itemSection = item.section || getCurrentCartSection();
   const itemPlatform = item.platform || null;
   const itemCondition = item.condition || null;
   const existing = cart.find(i =>
+    (i.id || null) === itemId &&
     i.name === item.name &&
     (i.section || '') === itemSection &&
     (i.platform || null) === itemPlatform &&
@@ -34,6 +34,7 @@ export function addToCart(arg1, price, icon) {
     existing.qty = (existing.qty || 1) + 1;
   } else {
     cart.push({
+      id: itemId,
       name: item.name,
       price: parseFloat(item.price) || 0,
       priceLabel: item.priceLabel || null,
@@ -124,29 +125,29 @@ export function updateCartUI() {
 
   list.innerHTML = cart.map((item, i) => {
     const visual = item.img
-      ? `<img class="cart-item-img" src="${item.img}" alt="${item.name}" onerror="this.style.display='none'"/>`
+      ? `<img class="cart-item-img" src="${escapeHtml(item.img)}" alt="${escapeHtml(item.name)}"/>`
       : CART_ITEM_FALLBACK_SVG;
     const platformBadge = item.platform
-      ? `<span style="font-family:'Orbitron',monospace;font-size:0.55rem;background:rgba(204,0,0,0.2);color:#ff8080;padding:2px 6px;border-radius:8px;margin-right:6px;letter-spacing:1px;">${item.platform}</span>`
+      ? `<span style="font-family:'Orbitron',monospace;font-size:0.55rem;background:rgba(204,0,0,0.2);color:#ff8080;padding:2px 6px;border-radius:8px;margin-right:6px;letter-spacing:1px;">${escapeHtml(item.platform)}</span>`
       : '';
     const sectionName = item.section || item.platform || 'غير محدد';
     const conditionColor = item.condition === 'جديد' ? '#00d65a' : '#ffb366';
     const conditionBadge = item.condition
-      ? `<div style="font-size:0.72rem;color:${conditionColor};margin-top:3px;">الحالة: ${item.condition}</div>`
+      ? `<div style="font-size:0.72rem;color:${conditionColor};margin-top:3px;">الحالة: ${escapeHtml(item.condition)}</div>`
       : '';
     return `
       <div class="cart-item">
         ${visual}
         <div class="cart-item-info">
-          <div class="cart-item-name">${platformBadge}${item.name}</div>
-          <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-top:4px;">القسم: ${sectionName}</div>
+          <div class="cart-item-name">${platformBadge}${escapeHtml(item.name)}</div>
+          <div style="font-size:0.72rem;color:rgba(255,255,255,0.45);margin-top:4px;">القسم: ${escapeHtml(sectionName)}</div>
           ${conditionBadge}
-          <div class="cart-item-price">${item.priceLabel || `${(item.price * (item.qty || 1)).toFixed(2)} JOD`}</div>
+          <div class="cart-item-price">${priceMarkup(item.priceLabel) || `${(item.price * (item.qty || 1)).toFixed(2)} JOD`}</div>
         </div>
         <div class="cart-item-actions">
-          <button class="cart-qty-btn" onclick="decreaseQty(${i})">−</button>
-          <span class="cart-qty-num">${item.qty || 1}</span>
-          <button class="cart-qty-btn" onclick="increaseQty(${i})">+</button>
+          <button class="cart-qty-btn" data-action="decrease" data-value="${i}">−</button>
+          <span class="cart-qty-num">${escapeHtml(item.qty || 1)}</span>
+          <button class="cart-qty-btn" data-action="increase" data-value="${i}">+</button>
         </div>
       </div>`;
   }).join('');
@@ -156,96 +157,4 @@ export function updateCartUI() {
   if (cartCountEl) cartCountEl.textContent = count;
   if (cartTotalEl) cartTotalEl.textContent = hasPriceRequest ? `${total.toFixed(2)}+` : total.toFixed(2);
   footer.style.display = 'block';
-}
-
-
-export function openOrderModal() {
-  if (!cart.length) { showToast('السلة فارغة', '🛒'); return; }
-  const overlay = document.getElementById('order-modal-overlay');
-  const itemsEl = document.getElementById('order-modal-items');
-  const errEl   = document.getElementById('order-modal-err');
-  if (!overlay) return;
-
-  if (errEl) errEl.textContent = '';
-  const nameEl  = document.getElementById('order-name');
-  const phoneEl = document.getElementById('order-phone');
-  const addrEl  = document.getElementById('order-address');
-  const noteEl  = document.getElementById('order-note');
-  if (nameEl)  nameEl.value  = '';
-  if (phoneEl) phoneEl.value = '';
-  if (addrEl)  addrEl.value  = '';
-  if (noteEl)  noteEl.value  = '';
-
-  if (itemsEl) {
-    const total = cart.reduce((s, i) => s + i.price * (i.qty || 1), 0);
-    itemsEl.innerHTML = cart.map(i => `
-      <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)">
-        ${i.img ? `<img src="${i.img}" style="width:32px;height:32px;object-fit:cover;border-radius:5px;flex-shrink:0" onerror="this.style.display='none'">` : ''}
-        <span style="flex:1;color:#e2e8f0">${i.name}</span>
-        <span style="color:rgba(255,255,255,.4)">×${i.qty || 1}</span>
-        <span style="color:#60a5fa;font-weight:700">${(i.price * (i.qty || 1)).toFixed(2)} JOD</span>
-      </div>
-    `).join('') + `<div style="display:flex;justify-content:space-between;margin-top:9px;font-weight:700"><span>المجموع</span><span style="color:#fff">${total.toFixed(2)} JOD</span></div>`;
-  }
-
-  overlay.style.display = 'flex';
-  if (nameEl) nameEl.focus();
-}
-
-export function closeOrderModal() {
-  const overlay = document.getElementById('order-modal-overlay');
-  if (overlay) overlay.style.display = 'none';
-}
-
-export async function submitOrder() {
-  const nameEl   = document.getElementById('order-name');
-  const phoneEl  = document.getElementById('order-phone');
-  const addrEl   = document.getElementById('order-address');
-  const noteEl   = document.getElementById('order-note');
-  const errEl    = document.getElementById('order-modal-err');
-  const submitBtn = document.getElementById('order-submit-btn');
-
-  const customerName = nameEl?.value.trim() || '';
-  const phone        = phoneEl?.value.trim() || '';
-  const address      = addrEl?.value.trim() || '';
-  const note         = noteEl?.value.trim() || '';
-
-  if (errEl) errEl.textContent = '';
-  if (!customerName) { if (errEl) errEl.textContent = 'الرجاء إدخال الاسم الكامل'; nameEl?.focus(); return; }
-  if (!phone)        { if (errEl) errEl.textContent = 'الرجاء إدخال رقم الهاتف';   phoneEl?.focus(); return; }
-
-  if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = '⏳ جاري الإرسال...'; }
-
-  try {
-    const orderItems = cart.map(i => ({
-      name: i.name,
-      price: i.price || 0,
-      qty: i.qty || 1,
-      imageUrl: i.img || '',
-      condition: i.condition || '',
-      platform: i.platform || ''
-    }));
-    const total = cart.reduce((s, i) => s + i.price * (i.qty || 1), 0);
-
-    await addDoc(collection(db, 'Orders'), {
-      customerName,
-      phone,
-      address,
-      note,
-      items: orderItems,
-      total,
-      status: 'جديد',
-      createdAt: serverTimestamp()
-    });
-
-    closeOrderModal();
-    cart.splice(0, cart.length);
-    saveCart();
-    updateCartUI();
-    showToast('تم إرسال طلبك بنجاح! سنتواصل معك قريباً 🎮', '✅');
-  } catch (err) {
-    if (errEl) errEl.textContent = 'خطأ في إرسال الطلب: ' + err.message;
-  } finally {
-    if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '✅ إرسال الطلب'; }
-  }
 }

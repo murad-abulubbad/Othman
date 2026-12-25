@@ -2,11 +2,14 @@ import { storage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from
 
 const MAX_UPLOAD_WIDTH = 1000;
 const WEBP_QUALITY     = 0.82;
-const SKIP_COMPRESSION = /^image\/(gif|svg\+xml)$/i;
+const EXTENSIONS = new Map([
+  ['image/jpeg', 'jpg'], ['image/png', 'png'], ['image/webp', 'webp'], ['image/gif', 'gif']
+]);
+const MAX_SIZE = 10 * 1024 * 1024;
 
 function compressImage(file) {
   return new Promise(resolve => {
-    if (!file.type.startsWith('image/') || SKIP_COMPRESSION.test(file.type)) {
+    if (file.type === 'image/gif') {
       resolve(file);
       return;
     }
@@ -37,15 +40,14 @@ function compressImage(file) {
 }
 
 async function uploadToFirebase(file, folder, onProgress = () => {}) {
+  if (!EXTENSIONS.has(file.type) || !file.size || file.size > MAX_SIZE) {
+    throw new Error('اختر صورة JPG أو PNG أو WebP أو GIF بحجم لا يتجاوز 10 ميغابايت');
+  }
   const payload = await compressImage(file);
-
-  const stem = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9]/g, '_');
-  const ext  = payload === file
-    ? (/\.([a-zA-Z0-9]+)$/.exec(file.name)?.[1] || 'jpg')
-    : 'webp';
+  const ext = EXTENSIONS.get(payload.type);
 
   return new Promise((resolve, reject) => {
-    const storageRef = ref(storage, `${folder}/${Date.now()}_${stem}.${ext}`);
+    const storageRef = ref(storage, `${folder}/${crypto.randomUUID()}.${ext}`);
     const uploadTask = uploadBytesResumable(storageRef, payload, {
       contentType: payload.type || file.type,
       cacheControl: 'public, max-age=31536000, immutable'

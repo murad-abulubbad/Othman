@@ -1,9 +1,11 @@
+import { escapeHtml } from './utils.js';
 import { db, collection, query, orderBy, getDocs, onSnapshot } from '../../firebase.js';
-import { catItems, catPageTitles } from './state.js';
-import { renderGameGrid } from './products.js';
+import { catItems, catPageTitles, linkCartToCatalog } from './state.js';
+import { renderGameGrid, openGameDetails } from './products.js';
 import { buildFilterBarHtml, setupCategoryFilter, attachDropdownCloseHandler } from './filter.js';
 import { applyPendingDeepLink } from './router.js';
 import { initTickerVisibility } from './effects.js';
+import { refreshHomeSearch } from './search.js';
 
 const CACHE_KEY = 'ofg_data_cache';
 const CACHE_TTL = 5 * 60 * 1000;
@@ -103,7 +105,7 @@ const COMING_SOON_HTML = (catName) => `
     <span class="big-icon">
       <svg width='48' height='48' viewBox='0 0 24 24' fill='rgba(255,255,255,0.2)'><path d='M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z'/></svg>
     </span>
-    <h3>قسم ${catName} قادم قريباً</h3>
+    <h3>قسم ${escapeHtml(catName)} قادم قريباً</h3>
     <p>سيتم إضافة المنتجات لهذا القسم قريباً، تابعنا على السوشيال ميديا لتصلك آخر التحديثات.</p>
     <div class="countdown">COMING SOON</div>
   </div>`;
@@ -111,7 +113,8 @@ const COMING_SOON_HTML = (catName) => `
 const MAX_PRICE = 10000;
 
 function formatItem(item) {
-  let originalPrice = parseFloat(item.originalPrice) || 0;
+  const contactOnly = item.contactOnly === true;
+  let originalPrice = contactOnly ? 0 : parseFloat(item.originalPrice) || 0;
   let discountPrice = parseFloat(item.discountPrice) || 0;
   if (originalPrice > MAX_PRICE || originalPrice < 0) originalPrice = 0;
   if (discountPrice > MAX_PRICE || discountPrice < 0) discountPrice = 0;
@@ -123,7 +126,7 @@ function formatItem(item) {
       ? `<span class="price-old">${originalPrice.toFixed(2)}</span><span class="price-new">${discountPrice.toFixed(2)}</span>`
       : `<span class="price-new">${originalPrice.toFixed(2)}</span>`;
   } else {
-    priceLabel = 'حسب الطلب';
+    priceLabel = contactOnly ? 'السعر عند التواصل' : 'حسب الطلب';
   }
 
   let mainImage = item.imageUrl;
@@ -143,12 +146,13 @@ function formatItem(item) {
     price: finalPrice,
     priceLabel,
     genre: item.genre,
-    condition: item.condition || 'مستعمل',
+    contactOnly,
+    condition: contactOnly ? '' : item.condition || 'مستعمل',
     trailer: item.videoTrailerUrl,
     originalPrice,
     discountPrice,
     description: item.description || '',
-    quantity: item.quantity !== undefined ? Number(item.quantity) : null
+    quantity: !contactOnly && item.quantity !== undefined ? Number(item.quantity) : null
   };
 }
 
@@ -178,6 +182,8 @@ function renderAll(categories, items) {
 
     renderSectionCards(categories);
     renderDynamicSections(categories, items, itemsByCategory);
+    linkCartToCatalog();
+    refreshHomeSearch();
     populateTicker(items, categoriesById);
     populateCatSidebar(categories, categoryCounts);
 
@@ -192,6 +198,10 @@ function renderAll(categories, items) {
   }
 }
 
+function replaceNavImage(event) {
+  if (event.target.matches('img.section-nav-icon')) event.target.outerHTML = PLACEHOLDER_NAV_ICON;
+}
+
 function renderSectionCards(categories) {
   const sectionsGrid = document.getElementById('sections-grid');
   if (!sectionsGrid) return;
@@ -201,14 +211,16 @@ function renderSectionCards(categories) {
     return;
   }
 
+  sectionsGrid.addEventListener('error', replaceNavImage, true);
+
   sectionsGrid.innerHTML = categories.map(cat => {
     const iconHtml = cat.imageUrl
-      ? `<img class="section-nav-icon" src="${cat.imageUrl}" alt="${cat.name}" onerror="this.outerHTML='${PLACEHOLDER_NAV_ICON.replace(/'/g, "\\'")}'">`
+      ? `<img class="section-nav-icon" src="${escapeHtml(cat.imageUrl)}" alt="${escapeHtml(cat.name)}">`
       : PLACEHOLDER_NAV_ICON;
     return `
       <a href="#${cat.slug}" class="section-nav-card">
         ${iconHtml}
-        <div class="section-nav-name">${cat.name}</div>
+        <div class="section-nav-name">${escapeHtml(cat.name)}</div>
       </a>`;
   }).join('');
 
@@ -228,13 +240,13 @@ function renderDynamicSections(categories, items, itemsByCategory) {
     const categoryItems = itemsByCategory.get(cat.id) || [];
     const hasItems = categoryItems.length > 0;
     const body = hasItems
-      ? `${buildFilterBarHtml(cat.id, cat.name, categoryItems)}<div class="image-grid" id="grid-cat-${cat.id}"></div>`
+      ? `${buildFilterBarHtml(cat.id, cat.name, categoryItems)}<div class="image-grid" id="grid-cat-${escapeHtml(cat.id)}"></div>`
       : COMING_SOON_HTML(cat.name);
 
-    const titleColor = cat.color || '#3b82f6';
+    const titleColor = /^#[0-9a-f]{6}$/i.test(cat.color) ? cat.color : '#3b82f6';
     return `
-      <section id="${cat.slug}" class="dynamic-category-section" data-cat-id="${cat.id}">
-        <h2 class="section-title visible" style="color:${titleColor};text-shadow:0 0 20px ${titleColor}40">${cat.name}</h2>
+      <section id="${cat.slug}" class="dynamic-category-section" data-cat-id="${escapeHtml(cat.id)}">
+        <h2 class="section-title visible" style="color:${titleColor};text-shadow:0 0 20px ${titleColor}40">${escapeHtml(cat.name)}</h2>
         <div class="section-line visible" style="background:${titleColor};box-shadow:0 0 15px ${titleColor}"></div>
         ${body}
       </section>`;
@@ -244,11 +256,11 @@ function renderDynamicSections(categories, items, itemsByCategory) {
     const categoryItems = items.filter(item => item.categoryID === cat.id);
     if (categoryItems.length === 0) return;
 
-    const formattedItems = categoryItems.map(formatItem);
+    const formattedItems = categoryItems.map(item => ({ ...formatItem(item), platform: cat.name }));
     renderGameGrid(`grid-cat-${cat.id}`, formattedItems, cat.name, cat.color);
 
     requestAnimationFrame(() => {
-      document.querySelectorAll(`#grid-cat-${cat.id} .image-card`).forEach((el, i) => {
+      document.querySelectorAll(`#grid-cat-${CSS.escape(cat.id)} .image-card`).forEach((el, i) => {
         el.style.transitionDelay = ((i % 6) * 0.08) + 's';
         setTimeout(() => el.classList.add('visible'), 30);
       });
@@ -261,6 +273,13 @@ function renderDynamicSections(categories, items, itemsByCategory) {
   });
 }
 
+let tickerProducts = new Map();
+
+export function openTickerItem(id) {
+  const product = tickerProducts.get(id);
+  if (product) openGameDetails(product);
+}
+
 function populateTicker(items, categoriesById) {
   const tickerWrap = document.getElementById('news-ticker-wrap');
   const tickerTrack = document.getElementById('news-ticker-track');
@@ -270,15 +289,17 @@ function populateTicker(items, categoriesById) {
   if (featuredItems.length === 0) featuredItems = [...items].slice(0, 10);
   if (featuredItems.length === 0) return;
 
+  tickerProducts = new Map(featuredItems.map(item =>
+    [item.id, { ...formatItem(item), platform: categoriesById.get(item.categoryID)?.name || '' }]));
+
   const buildItem = (item) => {
-    const safeId = (item.id || '').replace(/'/g, '');
-    return `<div class="ticker-item" onclick="(function(){var el=document.querySelector('[data-item-id=\\'${safeId}\\']')||document.getElementById('cat-${item.categoryID}');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});})()">
+    return `<div class="ticker-item" role="button" data-action="ticker" data-value="${escapeHtml(item.id)}">
         <span class="ticker-item-badge">جديد</span>
-        ${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.name}">` : ''}
-        <span class="ticker-item-name">${item.name}</span>
+        ${item.img ? `<img src="${escapeHtml(item.img)}" alt="">` : ''}
+        <span class="ticker-item-name">${escapeHtml(item.name)}</span>
       </div>`;
   };
-  const itemsHtml = featuredItems.map(buildItem).join('');
+  const itemsHtml = [...tickerProducts.values()].map(buildItem).join('');
 
   const minCopies = Math.max(10, Math.ceil(20 / featuredItems.length));
   const copies = minCopies % 2 === 0 ? minCopies : minCopies + 1;
@@ -292,21 +313,15 @@ function populateTicker(items, categoriesById) {
 function populateCatSidebar(categories, categoryCounts) {
   const list = document.getElementById('cat-sidebar-list');
   if (!list) return;
-  const overlay = document.getElementById('cat-sidebar-overlay');
-  const sidebar = document.getElementById('cat-sidebar');
-  const close = () => { sidebar?.classList.remove('open'); overlay?.classList.remove('open'); };
-
   list.innerHTML = categories.map(cat => {
     const count = categoryCounts.get(cat.id) || 0;
     const img = cat.imageUrl
-      ? `<img src="${cat.imageUrl}" alt="${cat.name}">`
+      ? `<img src="${escapeHtml(cat.imageUrl)}" alt="${escapeHtml(cat.name)}">`
       : SIDEBAR_FALLBACK_ICON;
-    return `<button class="cat-sidebar-item" onclick="closeCatSidebar();navigateToPage('${cat.slug}')">
+    return `<button class="cat-sidebar-item" data-action="category" data-value="${cat.slug}">
       ${img}
-      <span class="cat-sb-name">${cat.name}</span>
+      <span class="cat-sb-name">${escapeHtml(cat.name)}</span>
       <span class="cat-sb-count">${count}</span>
     </button>`;
   }).join('');
-
-  window.closeCatSidebar = close;
 }

@@ -12,6 +12,7 @@ export function askConfirm({ title, name = '', text = 'لا يمكن الترا�
     $('confirm-ok').textContent     = ok;
     $('confirm-cancel').textContent = cancel;
     $('confirm-icon').setAttribute('href', `#i-${icon}`);
+    $('confirm-img').onerror = () => { $('confirm-img').hidden = true; };
     $('confirm-img').hidden = !image;
     if (image) $('confirm-img').src = image; else $('confirm-img').removeAttribute('src');
     box.style.display = 'flex';

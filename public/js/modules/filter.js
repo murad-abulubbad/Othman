@@ -1,3 +1,4 @@
+import { escapeHtml } from './utils.js';
 import { renderGameGrid } from './products.js';
 
 const genreNormalize = { 'طخاخة': 'طخطخه', 'أكشن': 'أكشن و مغامرات', 'أكشن مغامرات': 'أكشن و مغامرات', 'VR': 'واقع افتراضي' };
@@ -19,7 +20,7 @@ function buildFilterBarHtml(catId, catName, items) {
   
   const conditionOptions = ['<div class="custom-option" data-value="">الكل</div>'];
   conditions.forEach(c => {
-    conditionOptions.push(`<div class="custom-option" data-value="${c}">${c}</div>`);
+    conditionOptions.push(`<div class="custom-option" data-value="${escapeHtml(c)}">${escapeHtml(c)}</div>`);
   });
   
   const normalizedGenres = new Set();
@@ -43,30 +44,30 @@ function buildFilterBarHtml(catId, catName, items) {
   };
   normalizedGenres.forEach(g => {
     const label = genreLabels[g] || g;
-    genreOptions.push(`<div class="custom-option" data-value="${g}">${label}</div>`);
+    genreOptions.push(`<div class="custom-option" data-value="${escapeHtml(g)}">${escapeHtml(label)}</div>`);
   });
   
   const conditionDisplay = conditions.size > 0 ? '' : 'style="display:none"';
   const genreDisplay = genres.size > 0 ? '' : 'style="display:none"';
   
   return `
-  <div class="cat-filter-bar" id="filter-cat-${catId}">
+  <div class="cat-filter-bar" id="filter-cat-${escapeHtml(catId)}">
     <div class="cat-filter-row">
-      <input type="text" class="cat-filter-search" placeholder="بحث في ${catName}..." data-cat="${catId}">
+      <input type="text" class="cat-filter-search" placeholder="بحث في ${escapeHtml(catName)}..." data-cat="${escapeHtml(catId)}">
       <div class="cat-filter-price">
         <span>أقصى سعر:</span>
-        <input type="range" class="cat-filter-slider" min="0" max="100" value="100" data-cat="${catId}">
+        <input type="range" class="cat-filter-slider" min="0" max="100" value="100" data-cat="${escapeHtml(catId)}">
         <span class="price-value">100 دينار</span>
       </div>
       <div class="cat-filter-selects-row">
-        <div class="custom-select-wrap" data-type="condition" data-cat="${catId}" ${conditionDisplay}>
-          <button class="custom-select-btn cat-filter-condition" data-cat="${catId}" data-value="">الحالة: الكل ▾</button>
+        <div class="custom-select-wrap" data-type="condition" data-cat="${escapeHtml(catId)}" ${conditionDisplay}>
+          <button class="custom-select-btn cat-filter-condition" data-cat="${escapeHtml(catId)}" data-value="">الحالة: الكل ▾</button>
           <div class="custom-select-dropdown">
             ${conditionOptions.join('')}
           </div>
         </div>
-        <div class="custom-select-wrap" data-type="genre" data-cat="${catId}" ${genreDisplay}>
-          <button class="custom-select-btn cat-filter-genre" data-cat="${catId}" data-value="">النوع: الكل ▾</button>
+        <div class="custom-select-wrap" data-type="genre" data-cat="${escapeHtml(catId)}" ${genreDisplay}>
+          <button class="custom-select-btn cat-filter-genre" data-cat="${escapeHtml(catId)}" data-value="">النوع: الكل ▾</button>
           <div class="custom-select-dropdown">
             ${genreOptions.join('')}
           </div>
@@ -79,10 +80,10 @@ function buildFilterBarHtml(catId, catName, items) {
 export { buildFilterBarHtml };
 
 export function setupCategoryFilter(catId, catName, items, color) {
-  const searchInput = document.querySelector(`.cat-filter-search[data-cat="${catId}"]`);
+  const searchInput = document.querySelector(`.cat-filter-search[data-cat="${CSS.escape(catId)}"]`);
   if (!searchInput) return;
-  const priceSlider = document.querySelector(`.cat-filter-slider[data-cat="${catId}"]`);
-  const priceValue = document.querySelector(`#filter-cat-${catId} .price-value`);
+  const priceSlider = document.querySelector(`.cat-filter-slider[data-cat="${CSS.escape(catId)}"]`);
+  const priceValue = document.querySelector(`#filter-cat-${CSS.escape(catId)} .price-value`);
 
   let conditionVal = '';
   let genreVal = '';
@@ -107,7 +108,7 @@ export function setupCategoryFilter(catId, catName, items, color) {
       const matchesSearch = !searchTerm || item.name.toLowerCase().includes(searchTerm);
       const itemPrice = item.price || item.originalPrice || 0;
       const matchesPrice = !filterByPrice || itemPrice <= sliderVal;
-      const matchesCondition = !conditionVal || (item.condition || 'مستعمل') === conditionVal;
+      const matchesCondition = !conditionVal || (!item.contactOnly && (item.condition || 'مستعمل') === conditionVal);
       const rawGenres = Array.isArray(item.genre)
         ? item.genre
         : (item.genre ? [item.genre] : []);

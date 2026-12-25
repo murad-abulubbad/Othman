@@ -40,7 +40,7 @@ export const tile = (label, value, { unit = '', href = '', note = '', cls = '' }
 
 export function productList(rows, esc) {
   return `<div class="top">${rows.map(r => {
-    const inner = `<img src="${esc(r.imageUrl || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    const inner = `<img src="${esc(r.imageUrl || '')}" alt="" loading="lazy" data-hide-on-error>
       <span><bdi>${esc(r.name)}</bdi>${r.note ? `<small>${r.note}</small>` : ''}</span><b>${r.value}</b>`;
     return r.it ? `<button data-item-open="${esc(r.it.id)}">${inner}</button>` : `<div>${inner}</div>`;
   }).join('')}</div>`;
