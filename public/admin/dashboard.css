@@ -645,3 +645,4 @@ a.bar:hover{background:var(--s2)}
 .card{content-visibility:auto;contain-intrinsic-size:auto 320px}
 .rows .card{contain-intrinsic-size:auto 68px}
 @media(max-width:600px){.rows .card{contain-intrinsic-size:auto 90px}}
+.promo-err{margin-bottom:12px;color:var(--red);font-size:.88rem}.promo-err:empty{display:none}

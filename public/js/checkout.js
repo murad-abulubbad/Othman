@@ -2,7 +2,9 @@ import { app } from '../firebase.js';
 import { escapeHtml } from './modules/utils.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
 
-const sendOrder = httpsCallable(getFunctions(app, 'europe-west1'), 'placeOrder', { timeout: 40000 });
+const functions = getFunctions(app, 'europe-west1');
+const sendOrder = httpsCallable(functions, 'placeOrder', { timeout: 40000 });
+const checkPromo = httpsCallable(functions, 'checkPromoCode', { timeout: 20000 });
 
 const CART_KEY = 'ofg-cart';
 let cart = [];
@@ -10,6 +12,16 @@ try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch {}
 
 let deliveryFee = 0;
 let deliveryLabel = '';
+let promo = null;
+
+const itemsSum = () => cart.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
+const cents = n => Math.round(n * 100) / 100;
+// Same sum as discountOf on the server, which has the final say.
+function promoDiscount() {
+  const total = cents(itemsSum());
+  if (!promo || !total || total < promo.minTotal) return 0;
+  return cents(Math.min(total, promo.type === 'percent' ? total * promo.value / 100 : promo.value));
+}
 
 function renderItems() {
   const list = document.getElementById('co-items-list');
@@ -40,10 +52,42 @@ function renderItems() {
 }
 
 function updateTotals() {
-  const itemsTotal = cart.reduce((s, i) => s + (i.price || 0) * (i.qty || 1), 0);
+  const itemsTotal = itemsSum();
+  const discount = promoDiscount();
+  document.getElementById('promo-row').hidden = !promo;
+  document.getElementById('promo-form').hidden = Boolean(promo);
+  if (promo) {
+    document.getElementById('promo-name').textContent  = promo.code;
+    document.getElementById('sum-discount').textContent = discount ? `- ${discount.toFixed(2)} JOD` : `للطلبات من ${promo.minTotal.toFixed(2)} JOD`;
+  }
   document.getElementById('sum-items').textContent    = itemsTotal.toFixed(2) + ' JOD';
   document.getElementById('sum-delivery').textContent = deliveryFee > 0 ? deliveryFee.toFixed(2) + ' JOD' : (deliveryLabel ? 'مجاني' : '—');
-  document.getElementById('sum-total').textContent    = (itemsTotal + deliveryFee).toFixed(2) + ' JOD';
+  document.getElementById('sum-total').textContent    = (itemsTotal - discount + deliveryFee).toFixed(2) + ' JOD';
+}
+
+async function applyPromo(event) {
+  event.preventDefault();
+  const input = document.getElementById('promo-input');
+  const msg   = document.getElementById('promo-msg');
+  const btn   = document.getElementById('promo-btn');
+  const code  = input.value.trim();
+  msg.textContent = '';
+  if (!code) return;
+  if (!cart.length) { msg.textContent = 'السلة فارغة'; return; }
+  btn.disabled = true; btn.textContent = '...';
+  try {
+    promo = (await checkPromo({ code, total: cents(itemsSum()) })).data;
+    input.value = '';
+    updateTotals();
+  } catch (err) {
+    msg.textContent = /[\u0600-\u06FF]/.test(err.message) ? err.message : 'تعذّر فحص الكود. تأكد من الإنترنت وحاول مرة ثانية.';
+  }
+  btn.disabled = false; btn.textContent = 'تطبيق';
+}
+
+function removePromo() {
+  promo = null;
+  updateTotals();
 }
 
 document.querySelectorAll('.delivery-option').forEach(opt => {
@@ -139,6 +183,7 @@ async function placeOrder() {
     return;
   }
 
+  const discount = promoDiscount();
   btn.disabled = true; btn.textContent = 'جاري الإرسال...';
 
   try {
@@ -149,6 +194,7 @@ async function placeOrder() {
       address,
       note,
       delivery,
+      ...(discount && { promo: { code: promo.code, discount } }),
       items: cart.map(i => ({ id: i.id, qty: i.qty || 1, price: i.price || 0 }))
     });
 
@@ -160,7 +206,10 @@ async function placeOrder() {
     document.getElementById('co-success').style.display    = 'block';
 
   } catch (err) {
-    errEl.textContent = err.details?.changes ? applyChanges(err.details.changes)
+    if (err.details?.promo) removePromo();
+    errEl.textContent = err.details?.promo
+      ? `${err.message}. المجموع بدون الكود ${document.getElementById('sum-total').textContent}. اضغط إرسال للتأكيد.`
+      : err.details?.changes ? applyChanges(err.details.changes)
       : /[\u0600-\u06FF]/.test(err.message) ? err.message : 'تعذّر إرسال الطلب. تأكد من الإنترنت وحاول مرة ثانية.';
     btn.disabled = false; btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-left:7px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> إرسال الطلب';
   }
@@ -169,6 +218,8 @@ async function placeOrder() {
 document.getElementById('co-items-list').addEventListener('error', event => {
   if (event.target instanceof HTMLImageElement) event.target.style.opacity = '.2';
 }, true);
+document.getElementById('promo-form').addEventListener('submit', applyPromo);
+document.getElementById('promo-remove').addEventListener('click', removePromo);
 document.getElementById('open-contact').addEventListener('click', openContactSheet);
 document.getElementById('contact-overlay').addEventListener('click', closeContactSheet);
 document.querySelector('.cs-close').addEventListener('click', closeContactSheet);

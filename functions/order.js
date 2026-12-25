@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { isIPv6 } from 'node:net';
 import { FieldValue } from 'firebase-admin/firestore';
+import { OrderError } from './errors.js';
+import { discountOf, promoProblem, promoRefs, readCode } from './promo.js';
 
 const MINUTE = 60 * 1000;
 const DAY    = 24 * 60 * MINUTE;
@@ -21,13 +23,6 @@ const MAX_LINES = 50;
 const MAX_QTY   = 50;
 const MAX_PRICE = 10000;
 
-export class OrderError extends Error {
-  constructor(code, message, extra = {}) {
-    super(message);
-    this.code = code;
-    Object.assign(this, extra);
-  }
-}
 const bad = message => { throw new OrderError('invalid-argument', message); };
 
 function text(value, max, label) {
@@ -119,8 +114,10 @@ export function readOrder(data) {
     totals.set(id, quantity);
   }
 
+  const promo = data.promo ? { code: readCode(data.promo.code), seenDiscount: Number(data.promo.discount) } : null;
+
   return {
-    customerName, phone, address, lines,
+    customerName, phone, address, lines, promo,
     email: text(data.email, 150, 'البريد الإلكتروني'),
     note:  text(data.note, 1000, 'الملاحظة'),
     deliveryMethod: delivery.label,
@@ -139,7 +136,25 @@ export function clientIp(req) {
   return full.slice(0, 4).map(g => parseInt(g, 16).toString(16)).join(':') + '::/64';
 }
 
-export async function saveOrder(db, { lines, ...order }, ip, now = Date.now()) {
+async function readDiscount(db, tx, { code, seenDiscount }, phone, total, now) {
+  const [promoSnap, useSnap] = await tx.getAll(...promoRefs(db, code, phone));
+  const promo   = promoSnap.data();
+  const refuse  = message => { throw new OrderError('failed-precondition', message, { details: { promo: true } }); };
+  const problem = promoProblem(promo, total, now);
+  if (problem) refuse(problem);
+  if (useSnap.exists) refuse('استخدمت كود الخصم هذا من قبل');
+  const discount = discountOf(promo, total);
+  if (!(Math.abs(discount - seenDiscount) <= 0.001)) refuse('تغيّرت قيمة كود الخصم، طبّقه مرة ثانية');
+  return {
+    discount,
+    markUsed() {
+      tx.update(promoSnap.ref, { uses: FieldValue.increment(1) });
+      tx.set(useSnap.ref, { code, usedAt: FieldValue.serverTimestamp() });
+    }
+  };
+}
+
+export async function saveOrder(db, { lines, promo, ...order }, ip, now = Date.now()) {
   const keyOf = (kind, value) => db.collection('RateLimits')
     .doc(`${kind}_${createHash('sha256').update(value).digest('hex').slice(0, 40)}`);
   const checks = [
@@ -158,11 +173,15 @@ export async function saveOrder(db, { lines, ...order }, ip, now = Date.now()) {
     });
     const items      = await priceLines(db, tx, lines);
     const itemsTotal = money(items.reduce((s, i) => s + i.price * i.qty, 0));
+    const used       = promo ? await readDiscount(db, tx, promo, order.phone, itemsTotal, now) : null;
+    const discount   = used ? used.discount : 0;
 
+    used?.markUsed();
     checks.forEach(({ ref }, i) => tx.set(ref, { hits: [...hits[i], now] }));
     tx.set(orderRef, {
       ...order, items, itemsTotal,
-      total: money(itemsTotal + order.deliveryFee),
+      ...(used && { promoCode: promo.code, discount }),
+      total: money(itemsTotal - discount + order.deliveryFee),
       status: 'جديد',
       createdAt: FieldValue.serverTimestamp()
     });

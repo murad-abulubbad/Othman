@@ -220,6 +220,32 @@ body {
 .co-summary-row span { min-width: 0; }
 .co-summary-row span:last-child { white-space: nowrap; flex-shrink: 0; }
 .co-summary-row:last-child { border-bottom: none; }
+.co-summary-row[hidden], .co-promo[hidden] { display: none; }
+.co-promo-row { color: #4ade80; font-weight: 700; }
+.co-promo-row button {
+  margin-inline-start: 6px; padding: 4px 6px;
+  background: none; border: 0;
+  color: rgba(255,255,255,.5); font: inherit; font-size: .75rem;
+  text-decoration: underline; cursor: pointer;
+}
+.co-promo { margin-top: 16px; }
+.co-promo label { display: block; margin-bottom: 7px; font-size: .82rem; color: rgba(255,255,255,.6); }
+.co-promo div { display: flex; gap: 8px; }
+.co-promo input {
+  flex: 1; min-width: 0; padding: 11px 14px;
+  background: rgba(255,255,255,.05);
+  border: 1.5px solid rgba(255,255,255,.1); border-radius: 12px;
+  color: #fff; font-family: 'Cairo', sans-serif; font-size: 1rem;
+  outline: none;
+}
+.co-promo input:focus { border-color: var(--blue-bright); }
+.co-promo div button {
+  padding: 0 20px; border: 0; border-radius: 12px;
+  background: var(--blue-bright); color: #fff;
+  font-family: 'Cairo', sans-serif; font-weight: 700; cursor: pointer;
+}
+.co-promo div button:disabled { opacity: .5; }
+.co-promo p { margin-top: 7px; font-size: .82rem; color: #f87171; }
 .co-summary-total {
   display: flex; justify-content: space-between; align-items: center;
   padding: 14px 0 0; margin-top: 6px;
@@ -510,11 +536,22 @@ body {
         ملخص الطلب
       </div>
       <div class="co-summary-row"><span>إجمالي المنتجات</span><span id="sum-items">0.00 JOD</span></div>
+      <div class="co-summary-row co-promo-row" id="promo-row" hidden>
+        <span>كود الخصم <b id="promo-name"></b> <button type="button" id="promo-remove">إزالة</button></span><span id="sum-discount"></span>
+      </div>
       <div class="co-summary-row"><span>رسوم التوصيل</span><span id="sum-delivery">—</span></div>
       <div class="co-summary-total">
         <span>المجموع الكلي</span>
         <span id="sum-total">0.00 JOD</span>
       </div>
+      <form class="co-promo" id="promo-form">
+        <label for="promo-input">معك كود خصم؟</label>
+        <div>
+          <input id="promo-input" maxlength="20" placeholder="اكتب الكود" autocomplete="off" autocapitalize="characters">
+          <button type="submit" id="promo-btn">تطبيق</button>
+        </div>
+        <p id="promo-msg" role="alert"></p>
+      </form>
     </div>
   </div>
 

@@ -114,7 +114,7 @@ function orderCard(o) {
         <dl>
           ${tel ? `<div><dt>الهاتف</dt><dd><a href="tel:${esc(tel)}"><bdi dir="ltr">${esc(o.phone)}</bdi></a></dd></div>` : ''}
           ${row('البريد', o.email)}${row('الاستلام', o.deliveryMethod)}${row('العنوان', o.address)}
-          ${o.deliveryFee > 0 ? row('رسوم التوصيل', money(o.deliveryFee) + ' JOD') : ''}${row('ملاحظة', o.note)}
+          ${o.deliveryFee > 0 ? row('رسوم التوصيل', money(o.deliveryFee) + ' JOD') : ''}${o.discount > 0 ? row('كود الخصم', `${o.promoCode} (- ${money(o.discount)} JOD)`) : ''}${row('ملاحظة', o.note)}
           ${row('رقم الطلب', o.id)}
         </dl>
         <div class="order-foot">

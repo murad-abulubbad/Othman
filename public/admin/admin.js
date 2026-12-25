@@ -10,6 +10,7 @@ import { enhanceSelect, syncSelects } from './select.js';
 import { loadSales, setDays, getCounts } from './sales.js';
 import { renderHome, periodPicker } from './home.js';
 import { renderStats, categoryActions, setMetric, toggleAll } from './stats.js';
+import { initPromos, showPromos, resetPromos } from './promos.js';
 import { initOrders, showOrders, hideOrders, stopOrders, renderOrders } from './orders.js';
 
 let categories = [];
@@ -123,7 +124,7 @@ onAuthStateChanged(auth, (user) => {
   $('dashboard').style.display     = user ? 'block' : 'none';
   $('login-overlay').style.display = user ? 'none' : 'flex';
   if (user) init();
-  else { stopOrders(); $('admin-pass').value = ''; }
+  else { stopOrders(); resetPromos(); $('admin-pass').value = ''; }
 });
 
 document.addEventListener('error', ({ target }) => {
@@ -214,7 +215,7 @@ function refreshAll() {
 function readHash() {
   const [type, id = '', sub = ''] = location.hash.slice(1).split('/');
   view = ['cat', 'stats'].includes(type) && id ? { type, catId: decodeURIComponent(id) }
-       : { type: ['all', 'none', 'orders', 'manage'].includes(type) ? type : 'home', catId: '' };
+       : { type: ['all', 'none', 'orders', 'promos', 'manage'].includes(type) ? type : 'home', catId: '' };
   if (type === 'orders') view.status = decodeURIComponent(id);
   if (type === 'manage') view.tab = id === 'genres' ? 'genres' : 'cats';
   sorting = false;
@@ -264,13 +265,19 @@ function render() {
   $('view-stats').hidden  = view.type !== 'stats';
   $('view-manage').hidden = view.type !== 'manage';
   $('view-orders').hidden = view.type !== 'orders';
-  $('view-items').hidden  = ['home', 'stats', 'orders', 'manage'].includes(view.type);
+  $('view-promos').hidden = view.type !== 'promos';
+  $('view-items').hidden  = ['home', 'stats', 'orders', 'promos', 'manage'].includes(view.type);
   renderSide();
   if (view.type !== 'orders') hideOrders();
   if (['home', 'stats'].includes(view.type)) refreshHome();
   else if (view.type === 'orders') {
     $('item-search').placeholder = 'ابحث باسم الزبون أو رقمه';
     showOrders(view.status, $('item-search').value.trim(), entering);
+    syncSelection();
+  }
+  else if (view.type === 'promos') {
+    $('item-search').placeholder = 'ابحث عن كود';
+    showPromos(matcher($('item-search').value));
     syncSelection();
   }
   else if (view.type === 'manage') renderManage();
@@ -495,6 +502,7 @@ function syncSelection() {
 
 function setFilter(key, value) {
   if (view.type === 'orders') return showOrders(view.status, value);
+  if (view.type === 'promos') return showPromos(matcher(value));
   if (view.type === 'manage') {
     filters.text = value;
     sorting = false;
@@ -1077,6 +1085,8 @@ initOrders({
   onChange: salesChanged,
   onArrival: () => loadSales(false, salesChanged)
 });
+
+initPromos({ toast, icon, esc });
 
 initGenres({
   toast,

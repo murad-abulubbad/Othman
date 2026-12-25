@@ -28,7 +28,7 @@ function slim(id, o) {
     id,
     at: o.createdAt?.toMillis?.() ?? (Number(new Date(o.createdAt ?? NaN)) || 0),
     status: o.status || 'جديد',
-    total: o.itemsTotal ?? items.reduce((s, i) => s + i.price * i.qty, 0),
+    total: (o.itemsTotal ?? items.reduce((s, i) => s + i.price * i.qty, 0)) - (Number(o.discount) || 0),
     items
   };
 }

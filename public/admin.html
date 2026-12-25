@@ -88,6 +88,7 @@
         <a href="#all" data-nav="all"><svg class="i"><use href="#i-box"/></svg><span>كل المنتجات</span><em id="count-all"></em></a>
         <a href="#none" data-nav="none" id="nav-none" hidden><svg class="i"><use href="#i-alert"/></svg><span>بدون تصنيف</span><em id="count-none"></em></a>
         <a href="#orders" data-nav="orders"><svg class="i"><use href="#i-cart"/></svg><span>الطلبات</span><em class="new-badge" hidden></em></a>
+        <a href="#promos" data-nav="promos"><svg class="i"><use href="#i-tag"/></svg><span>أكواد الخصم</span></a>
       </nav>
 
       <div class="side-cats">
@@ -154,6 +155,13 @@
         <div class="home-head"><h1>الطلبات</h1></div>
         <nav class="chips" id="order-chips" aria-label="حالة الطلب"></nav>
         <div id="orders-list"></div>
+      </section>
+
+      <section id="view-promos" hidden>
+        <div class="home-head"><h1>أكواد الخصم</h1>
+          <button class="btn2 btn2-primary" id="promo-add-btn"><svg class="i"><use href="#i-plus"/></svg>كود جديد</button></div>
+        <p class="hint">الزبون يكتب الكود في صفحة إتمام الطلب. كل زبون يستخدمه مرة وحدة حسب رقم هاتفه، والخصم على المنتجات بدون التوصيل.</p>
+        <div class="mgrid" id="promos-list"></div>
       </section>
 
       <section id="view-manage" hidden>
@@ -326,6 +334,40 @@
       <button class="btn2 btn2-ghost" id="genre-edit-cancel-btn">إلغاء</button>
     </div>
   </div>
+</div>
+
+<div class="dlg" id="promo-modal" style="display:none">
+  <form class="dlg-card" id="promo-form" role="dialog" aria-modal="true" aria-labelledby="promo-title" novalidate>
+    <h2 id="promo-title"></h2>
+    <label class="f"><span class="f-label">الكود <small>اللي يكتبه الزبون</small></span>
+      <input id="promo-code" maxlength="20" placeholder="OFG10" autocomplete="off" autocapitalize="characters"></label>
+    <div class="f">
+      <span class="f-label">نوع الخصم</span>
+      <div class="seg">
+        <label><input type="radio" name="promo-type" value="percent"><span>نسبة %</span></label>
+        <label><input type="radio" name="promo-type" value="fixed"><span>مبلغ ثابت</span></label>
+      </div>
+    </div>
+    <div class="f-row">
+      <label class="f"><span class="f-label" id="promo-value-label"></span>
+        <input id="promo-value" type="number" min="0" inputmode="decimal"></label>
+      <label class="f"><span class="f-label">الحد الأدنى للطلب <small>اختياري</small></span>
+        <input id="promo-minTotal" type="number" min="0" step="0.5" inputmode="decimal" placeholder="100 JOD"></label>
+    </div>
+    <div class="f-row">
+      <label class="f"><span class="f-label">كم شخص يستخدمه</span>
+        <input id="promo-maxUses" type="number" min="1" step="1" inputmode="numeric" placeholder="1 أو أكثر"></label>
+      <label class="f"><span class="f-label">آخر يوم <small>اختياري</small></span>
+        <input id="promo-expiresAt" type="date"></label>
+    </div>
+    <label class="check check-service"><input type="checkbox" id="promo-active">
+      <span>الكود شغّال<small>أزل العلامة لإيقافه بدون حذفه</small></span></label>
+    <p class="promo-err" id="promo-err" role="alert"></p>
+    <div class="dlg-foot">
+      <button class="btn2 btn2-primary" id="promo-save">حفظ</button>
+      <button type="button" class="btn2 btn2-ghost" id="promo-cancel">إلغاء</button>
+    </div>
+  </form>
 </div>
 
 <div class="dlg" id="confirm-modal" style="display:none">
