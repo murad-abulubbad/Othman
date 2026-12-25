@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  UPLOAD MODULE  (admin)
-//  Compresses images in the browser, then stores them in Firebase Storage.
-// ═══════════════════════════════════════════════════════════════════
-
 import { storage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from '../firebase.js';
 
 const MAX_UPLOAD_WIDTH = 1000;
@@ -50,8 +45,6 @@ async function uploadToFirebase(file, folder, onProgress = () => {}) {
     : 'webp';
 
   return new Promise((resolve, reject) => {
-    // Filenames are timestamped, so a stored object is immutable and
-    // can be cached by the browser forever.
     const storageRef = ref(storage, `${folder}/${Date.now()}_${stem}.${ext}`);
     const uploadTask = uploadBytesResumable(storageRef, payload, {
       contentType: payload.type || file.type,
@@ -68,8 +61,6 @@ async function uploadToFirebase(file, folder, onProgress = () => {}) {
 export const uploadCatImage  = file => uploadToFirebase(file, 'ofg/categories');
 export const uploadItemImage = (file, onProgress) => uploadToFirebase(file, 'ofg/items', onProgress);
 
-// Deletes the stored files behind these URLs. Links hosted elsewhere are
-// skipped, and a file that is already gone is not an error.
 export async function deleteStoredImages(urls) {
   for (const url of urls) {
     if (!url?.includes('firebasestorage')) continue;

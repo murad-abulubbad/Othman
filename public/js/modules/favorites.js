@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  FAVORITES MODULE
-//  Wishlist CRUD + sidebar UI.
-// ═══════════════════════════════════════════════════════════════════
-
 import { getFavorites, setFavorites } from './state.js';
 import { decodeOnclick, encodeOnclick, escapeHtml } from './utils.js';
 
@@ -17,8 +12,6 @@ const EMPTY_FAVORITES_HTML = `
 
 const ADD_TO_CART_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-14.5-14h-2V2H0v2h1.5l2.7 5.59L3.25 12c-.16.28-.25.61-.25.96C3 14.1 3.9 15 5 15h14v-2H5.42c-.14 0-.25-.11-.25-.25l.03-.12L6.1 11H19c.75 0 1.41-.41 1.75-1.03L23.7 4H4.21l-.71-2H2.5z"/></svg>`;
 
-// ── Lookups ─────────────────────────────────────────────────────────
-
 export function getFavoriteLookup() {
   return new Set(getFavorites().map(f => `${f.name}::${f.platform || ''}`));
 }
@@ -26,8 +19,6 @@ export function getFavoriteLookup() {
 export function isFavorite(product) {
   return getFavorites().some(f => f.name === product.name && f.platform === product.platform);
 }
-
-// ── Mutations ───────────────────────────────────────────────────────
 
 export function toggleFavorite(btn, productData) {
   const product = decodeOnclick(productData);
@@ -42,16 +33,12 @@ export function toggleFavorite(btn, productData) {
   }
   setFavorites(favorites);
   
-  // Update ALL buttons for this product (including the clicked one) to keep state in sync
   if (btn) {
     btn.classList.toggle('active', isAdding);
-    // Force blur to remove sticky :hover/:active on mobile touch
     btn.blur();
-    // Force a reflow to ensure visual update on mobile
     void btn.offsetHeight;
   }
   
-  // Sync all favorite buttons across the page
   updateFavoriteButtons();
   renderFavorites();
   updateFavoriteBadge();
@@ -67,8 +54,6 @@ export function removeFavorite(name, platform) {
   updateFavoriteButtons();
   updateFavoriteBadge();
 }
-
-// ── UI updates ──────────────────────────────────────────────────────
 
 export function updateFavoriteBadge() {
   const favorites = getFavorites();
@@ -124,8 +109,6 @@ export function renderFavorites() {
   }).join('');
 }
 
-// ── Sidebar visibility ──────────────────────────────────────────────
-
 export function toggleFavoriteSidebar() {
   document.querySelector('.favorite-sidebar')?.classList.toggle('active');
 }
@@ -134,7 +117,6 @@ export function closeFavoriteSidebar() {
   document.querySelector('.favorite-sidebar')?.classList.remove('active');
 }
 
-// ── Navigate-to-item from favorites list ───────────────────────────
 export function goToFavoriteItem(name) {
   closeFavoriteSidebar();
 
@@ -151,7 +133,6 @@ export function goToFavoriteItem(name) {
   });
 
   if (!targetSection) return;
-  // Use the global router (avoids circular import).
   window.navigateToPage?.(targetSection.id);
 
   setTimeout(() => {

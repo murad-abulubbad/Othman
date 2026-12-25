@@ -15,7 +15,6 @@
 </head>
 <body class="dash">
 
-<!-- ════ LOGIN OVERLAY ════ -->
 <div id="login-overlay" style="display:none">
   <div class="login-card">
     <div class="logo">🎮</div>
@@ -39,10 +38,8 @@
   </div>
 </div>
 
-<!-- ════ PAGE LOADER ════ -->
 <div id="page-loader" style="position:fixed;inset:0;background:#0c1245;display:flex;align-items:center;justify-content:center;z-index:9999;font-size:1.5rem;opacity:.6">⏳</div>
 
-<!-- ════ ICONS ════ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -76,11 +73,9 @@
   </defs>
 </svg>
 
-<!-- ════ DASHBOARD ════ -->
 <div id="dashboard">
   <div class="shell">
 
-    <!-- Sidebar: every category is one click away -->
     <aside class="side" id="side">
       <div class="side-brand">
         <img src="images/logo.jpg" alt="">
@@ -120,13 +115,10 @@
         </label>
       </header>
 
-      <!-- Overview -->
       <section id="view-home" class="home"></section>
 
-      <!-- One category, analyzed -->
       <section id="view-stats" class="home" hidden></section>
 
-      <!-- Products -->
       <section id="view-items">
         <nav class="cat-strip" id="cat-strip" aria-label="التصنيفات"></nav>
         <div class="view-head" id="view-head"></div>
@@ -158,14 +150,12 @@
         <div class="more" id="items-more"></div>
       </section>
 
-      <!-- Orders -->
       <section id="view-orders" hidden>
         <div class="home-head"><h1>الطلبات</h1></div>
         <nav class="chips" id="order-chips" aria-label="حالة الطلب"></nav>
         <div id="orders-list"></div>
       </section>
 
-      <!-- Rarely needed: categories and genres -->
       <section id="view-manage" hidden>
         <div class="home-head"><h1>إدارة التصنيفات والأنواع</h1></div>
         <div class="manage-bar">
@@ -184,7 +174,6 @@
     </main>
   </div>
 
-  <!-- Phone: main actions within thumb reach -->
   <nav class="tabs" aria-label="التنقل">
     <a href="#home" data-nav="home"><svg class="i"><use href="#i-home"/></svg>الرئيسية</a>
     <a href="#all" data-nav="all"><svg class="i"><use href="#i-box"/></svg>المنتجات</a>
@@ -193,7 +182,6 @@
     <a href="#orders" data-nav="orders"><svg class="i"><use href="#i-cart"/></svg>الطلبات<em class="new-badge" hidden></em></a>
   </nav>
 
-  <!-- Bulk selection -->
   <div class="bulk" id="bulk" hidden>
     <b id="bulk-count"></b>
     <button class="btn2 btn2-ghost" id="bulk-all">تحديد كل المعروض</button>
@@ -202,7 +190,6 @@
   </div>
 </div>
 
-<!-- ════ ITEM PANEL ════ -->
 <div class="panel-wrap" id="item-panel" hidden>
   <form class="panel" id="item-form" role="dialog" aria-modal="true" aria-labelledby="item-panel-title" novalidate>
     <header class="panel-head">
@@ -280,7 +267,6 @@
   </form>
 </div>
 
-<!-- ════ CATEGORY ADD ════ -->
 <div class="dlg" id="cat-add-modal" style="display:none">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="cat-add-title">
     <h2 id="cat-add-title">تصنيف جديد</h2>
@@ -298,7 +284,6 @@
   </div>
 </div>
 
-<!-- ════ CATEGORY EDIT ════ -->
 <div class="dlg" id="cat-edit-modal" style="display:none">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="cat-edit-title">
     <h2 id="cat-edit-title">تعديل التصنيف</h2>
@@ -317,7 +302,6 @@
   </div>
 </div>
 
-<!-- ════ GENRE ADD ════ -->
 <div class="dlg" id="genre-add-modal" style="display:none">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="genre-add-title">
     <h2 id="genre-add-title">نوع جديد</h2>
@@ -329,7 +313,6 @@
   </div>
 </div>
 
-<!-- ════ GENRE EDIT ════ -->
 <div class="dlg" id="genre-edit-modal" style="display:none">
   <div class="dlg-card" role="dialog" aria-modal="true" aria-labelledby="genre-edit-title">
     <h2 id="genre-edit-title">تعديل النوع</h2>
@@ -342,7 +325,6 @@
   </div>
 </div>
 
-<!-- ════ CONFIRM DELETE ════ -->
 <div class="dlg" id="confirm-modal" style="display:none">
   <div class="dlg-card confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-name confirm-text">
     <span class="confirm-icon"><svg class="i"><use id="confirm-icon" href="#i-trash"/></svg></span>
@@ -359,7 +341,6 @@
 <div class="tip" id="tip" role="tooltip"></div>
 <div class="toast" id="toast" role="status"></div>
 
-<!-- ════ FIREBASE LOGIC ════ -->
 <script type="module" src="admin/admin.js"></script>
 </body>
 </html>

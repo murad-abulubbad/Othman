@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
-   HERO — homepage hero, console collage, energy rings, stats,
-   social offer bait, social popup
-   ═══════════════════════════════════════════════════════════════════ */
-
 #home {
   position: relative; min-height: auto;
   display: flex; flex-direction: column;
@@ -46,7 +41,6 @@
   padding: 0 20px;
 }
 
-/* Centerpiece logo */
 .hero-logo-img {
   width: clamp(150px, 20vw, 240px);
   height: clamp(150px, 20vw, 240px);
@@ -113,7 +107,6 @@
   animation: fadeUp 1s 0.9s both;
 }
 
-/* ── Energy Rings ──────────────────────────────────────────────── */
 .energy-ring {
   position: absolute; border-radius: 50%;
   border: 1px solid;
@@ -141,7 +134,6 @@
 @keyframes ringPulse { 0%, 100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.05); opacity: 0.8; } }
 @keyframes ringSpin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 
-/* ── Console collage (decorative SVGs/photos floating in hero) ─── */
 .console-collage { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
 .console-float { position: absolute; opacity: 0.85; }
 .console-float.ps5  { top: 10%;  left: 3%;  width: clamp(120px, 14vw, 200px); animation: floatA 7s ease-in-out infinite; }
@@ -157,7 +149,6 @@ img.console-float { height: auto; display: block; }
 @keyframes spin1  { 0%,100% { transform: translateY(0) rotate(-15deg); } 50% { transform: translateY(-20px) rotate(15deg); } }
 @keyframes spin2  { 0%,100% { transform: translateY(0) rotate(20deg); }  50% { transform: translateY(-25px) rotate(-10deg); } }
 
-/* ── Hero social icons row ─────────────────────────────────────── */
 .hero-social-icons {
   display: flex; justify-content: center; gap: 12px;
   flex-wrap: wrap;
@@ -181,7 +172,6 @@ img.console-float { height: auto; display: block; }
 .hero-social-icons .social-icon.map { background: linear-gradient(135deg, #ea4335, #c5221f); border-color: rgba(234,67,53,0.5); }
 .hero-social-icons .social-icon.yt  { background: linear-gradient(135deg, #ff0000, #cc0000); border-color: rgba(255,0,0,0.5); }
 
-/* ── Social offer bait ─────────────────────────────────────────── */
 .social-offer-bait {
   width: min(520px, calc(100vw - 36px));
   margin: 18px auto 0;
@@ -233,7 +223,6 @@ img.console-float { height: auto; display: block; }
 @keyframes offerEmojiBounce { 0%,100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(5deg) scale(1.12); } }
 @keyframes offerArrow { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
 
-/* ── Social popup overlay ──────────────────────────────────────── */
 .social-popup-overlay {
   display: none; position: fixed; inset: 0; z-index: 99999;
   background: rgba(0,0,0,0.5);
@@ -284,7 +273,6 @@ img.console-float { height: auto; display: block; }
 .social-popup-link.map { background: rgba(234,67,53,0.12); }
 .social-popup-link.map:hover { box-shadow: 0 8px 24px rgba(234,67,53,0.3); border-color: rgba(234,67,53,0.4); }
 
-/* ── STATS ─────────────────────────────────────────────────────── */
 .stats-section {
   background: linear-gradient(135deg, rgba(204,0,0,0.08), rgba(0,85,204,0.08));
   border-top: 1px solid rgba(204,0,0,0.15);

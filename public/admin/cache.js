@@ -1,11 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  LOCAL CACHE  (admin)
-//  Keeps the last loaded catalog and sales summary in this browser
-//  (IndexedDB), so opening the panel does not re-read everything from
-//  Firestore. One record per key, overwritten each time: it never piles up.
-//  A failure here is never fatal: the panel just loads from the server.
-// ═══════════════════════════════════════════════════════════════════
-
 const STORE = 'kv';
 
 function withStore(mode, run) {

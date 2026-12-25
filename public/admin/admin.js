@@ -12,27 +12,24 @@ import { renderHome, periodPicker } from './home.js';
 import { renderStats, categoryActions, setMetric, toggleAll } from './stats.js';
 import { initOrders, showOrders, hideOrders, stopOrders, renderOrders } from './orders.js';
 
-// ── STATE ──────────────────────────────────────────────
 let categories = [];
 let items      = [];
 let itemsLoaded = false;
-let loadedAt   = 0;                         // last full read from Firestore
+let loadedAt   = 0;
 let loading    = false;
 let selectedItemIds = new Set();
 
 const PAGE = 48;
 const CACHE_TTL = 6 * 60 * 60 * 1000;
-let view    = { type: 'home', catId: '' };  // home | stats | all | none | cat | orders | manage
-let entering = false;                       // play the entrance motion once per navigation
+let view    = { type: 'home', catId: '' };
+let entering = false;
 let filters = { text: '', status: 'all', condition: '', genre: '', sort: '' };
 let shown   = PAGE;
-let sorting = false;                        // category reorder mode
-let picking = false;                        // multi-select mode
-// A phone fits twice as many products as rows, so it starts there.
+let sorting = false;
+let picking = false;
 let layout  = localStorage.getItem('ofg_admin_layout')
   || (matchMedia('(max-width: 600px)').matches ? 'rows' : 'grid');
 
-// ── HELPERS ────────────────────────────────────────────
 function $ (id) { return document.getElementById(id); }
 
 let toastTimer;
@@ -45,9 +42,6 @@ function toast(msg, isErr = false) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
 }
 
-// Catalog text is typed into this panel, but it is still rendered back
-// through innerHTML — an apostrophe or angle bracket in a product name
-// would break the markup, and imported data could carry worse.
 const esc = v => String(v ?? '')
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
@@ -57,13 +51,11 @@ const esc = v => String(v ?? '')
 
 const icon = name => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
-// Lets "العاب" find "ألعاب", "اكسسوارات" find "إكسسوارات", "٤" find "4".
 const norm = v => String(v ?? '').toLowerCase()
   .replace(/[\u064B-\u0652\u0640]/g, '')
   .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
   .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
   .trim();
-// Normalized names are remembered: typing filters thousands of products.
 const normCache = new Map();
 function normCached(value) {
   let n = normCache.get(value);
@@ -76,14 +68,11 @@ function matcher(text) {
   return value => { const hay = normCached(value); return words.every(w => hay.includes(w)); };
 }
 
-// Call after every successful write: the store must refetch, and this
-// browser's copy of the catalog must match what was just saved.
 function catalogChanged() {
   try { localStorage.removeItem('ofg_data_cache'); } catch {}
   writeCatalog({ ts: loadedAt, categories, items, genres: getGenres() });
 }
 
-// Looked up once per product on every render, so it is indexed.
 let catIndex = new Map(), indexed = null, indexedSize = -1;
 function catById(id) {
   if (indexed !== categories || indexedSize !== categories.length) {
@@ -93,9 +82,7 @@ function catById(id) {
   }
   return catIndex.get(id);
 }
-// A product whose category was deleted counts as uncategorized too.
 const isUncategorized = it => !catById(it.categoryID);
-// Same rule as the store: a missing quantity means "not tracked".
 const isSoldOut = it => it.quantity !== null && it.quantity !== undefined && Number(it.quantity) <= 0;
 const hasDiscount = it => Number(it.discountPrice) > 0;
 const finalPrice  = it => Number(hasDiscount(it) ? it.discountPrice : it.originalPrice) || 0;
@@ -107,7 +94,6 @@ function thumb(cat) {
   return `<span class="thumb" style="background:${esc(cat?.color || '')}">${esc((cat?.name || '؟').trim()[0])}</span>`;
 }
 
-// ── AUTH ───────────────────────────────────────────────
 async function login() {
   const email    = $('admin-user').value.trim();
   const password = $('admin-pass').value;
@@ -124,7 +110,6 @@ async function login() {
   btn.textContent = 'جاري التحقق...';
   try {
     await signInWithEmailAndPassword(auth, email, password);
-    // Auth state listener will handle UI transition
   } catch (e) {
     errEl.textContent = 'الإيميل أو كلمة المرور غير صحيحة';
   }
@@ -141,19 +126,12 @@ onAuthStateChanged(auth, (user) => {
 });
 
 async function init() {
-  history.replaceState(null, '');   // a refresh may keep an old overlay state
+  history.replaceState(null, '');
   readHash();
   loadSales(false, salesChanged);
   await loadCatalog();
 }
 
-// ── CATALOG LOADING ────────────────────────────────────
-// Reading the whole catalog costs one Firestore read per product, so it is
-// done once and kept in this browser. Later visits only ask for the product
-// count (a couple of reads). A full read happens when the count differs, when
-// the copy is older than CACHE_TTL, or when the refresh button is pressed.
-// Edits made on another device can therefore show late in the list, but
-// opening a product always fetches that one product fresh.
 async function loadCatalog(force = false) {
   if (loading) return;
   loading = true;
@@ -210,7 +188,6 @@ function renderSyncState() {
   });
 }
 
-// New orders show as a badge wherever the panel is open.
 function salesChanged() {
   const n = getCounts()?.['جديد'] || 0;
   document.querySelectorAll('.new-badge').forEach(b => {
@@ -227,8 +204,6 @@ function refreshAll() {
   return loadCatalog(true);
 }
 
-// ── NAVIGATION ─────────────────────────────────────────
-// The view lives in the URL hash, so refresh and Back work.
 function readHash() {
   const [type, id = '', sub = ''] = location.hash.slice(1).split('/');
   view = ['cat', 'stats'].includes(type) && id ? { type, catId: decodeURIComponent(id) }
@@ -236,11 +211,10 @@ function readHash() {
   if (type === 'orders') view.status = decodeURIComponent(id);
   if (type === 'manage') view.tab = id === 'genres' ? 'genres' : 'cats';
   sorting = false;
-  // "#all/out" and "#cat/ID/out" open the list already filtered
   const wanted = type === 'cat' ? sub : type === 'all' ? id : '';
   filters.status = STATUS.some(s => s[0] === wanted) ? wanted : 'all';
   shown = PAGE;
-  selectedItemIds.clear();   // never carry a delete selection out of sight
+  selectedItemIds.clear();
   picking = false;
   entering = true;
   document.body.classList.remove('side-open');
@@ -255,8 +229,6 @@ window.addEventListener('hashchange', () => {
   readHash();
 });
 
-// The phone's Back button closes an open drawer or form instead of leaving
-// the page: each one adds a history entry, and closing it takes it back.
 function pushOverlay(name) {
   if (history.state?.overlay) history.replaceState({ overlay: name }, '');
   else history.pushState({ overlay: name }, '');
@@ -267,7 +239,7 @@ function popOverlay(name) {
 window.addEventListener('popstate', () => {
   document.body.classList.remove('side-open');
   if (!form || history.state?.overlay === 'panel') return;
-  if (unsaved()) pushOverlay('panel');   // stay on the form while asking
+  if (unsaved()) pushOverlay('panel');
   closeItemPanel();
 });
 
@@ -280,7 +252,6 @@ function closeSide() {
   popOverlay('side');
 }
 
-// ── RENDER ─────────────────────────────────────────────
 function render() {
   $('view-home').hidden   = view.type !== 'home';
   $('view-stats').hidden  = view.type !== 'stats';
@@ -303,7 +274,6 @@ function refreshHome() {
   if (!['home', 'stats'].includes(view.type)) return;
   const inCat = view.type === 'stats' && catById(view.catId);
   $('item-search').placeholder = inCat ? `ابحث في ${inCat.name}` : 'ابحث عن منتج';
-  // The figures play their entrance when they first appear, not on each refresh.
   const animate = entering || !homeShown;
   homeShown = itemsLoaded;
   const ctx = {
@@ -317,13 +287,11 @@ function refreshHome() {
 }
 let homeShown = false;
 
-// Redraw the category table alone, so its bars move and the page stays put.
 function replay() {
   refreshHome();
   document.querySelector('.cats')?.classList.add('enter');
 }
 
-// Categories this browser added products to, newest first.
 function recentCats() {
   try { return JSON.parse(localStorage.getItem('ofg_admin_recent')) || []; } catch { return []; }
 }
@@ -401,7 +369,6 @@ const SORTS = {
   qty:          (a, b) => (Number(a.quantity) || 0) - (Number(b.quantity) || 0),
 };
 
-// Everything except the status chip, so each chip can show its own count.
 function filterTest() {
   const isMatch = matcher(filters.text);
   return it => isMatch(it.name) &&
@@ -478,7 +445,6 @@ function renderItems() {
     `<button class="chip" data-status="${key}" aria-pressed="${filters.status === key}">${label}<b>${base.filter(test).length}</b></button>`
   ).join('');
 
-  // Searching inside one category: point to matches living in the others.
   const elsewhere = filters.text && view.type !== 'all'
     ? items.filter(it => !inView(it) && passesFilters(it)).length : 0;
   $('elsewhere').innerHTML = elsewhere
@@ -524,10 +490,9 @@ function setFilter(key, value) {
   if (view.type === 'orders') return showOrders(view.status, value);
   if (view.type === 'manage') {
     filters.text = value;
-    sorting = false;   // positions only make sense in the full list
+    sorting = false;
     return renderManage();
   }
-  // Searching from the overview looks through every product.
   if (['home', 'stats'].includes(view.type)) {
     if (!value) return;
     history.pushState(null, '', view.type === 'stats' ? '#cat/' + encodeURIComponent(view.catId) : '#all');
@@ -539,7 +504,6 @@ function setFilter(key, value) {
   renderItems();
 }
 
-// ── CATEGORIES ─────────────────────────────────────────
 async function saveCategoryOrder() {
   await Promise.all(categories.map((c, i) => {
     if (c.order === i + 1) return null;
@@ -619,10 +583,6 @@ async function saveCatEdit() {
   btn.disabled = false; btn.textContent = 'حفظ';
 }
 
-// A category that still has products must never be deleted: the products
-// would drop out of every section of the store. Checked twice, on the loaded
-// list and then on the server, because this browser's copy may be old. If the
-// server cannot be asked, nothing is deleted.
 let deletingCat = false;
 async function deleteCategory(id) {
   const cat = catById(id);
@@ -652,7 +612,6 @@ async function deleteCategory(id) {
   finally { deletingCat = false; }
 }
 
-// ── ITEMS ──────────────────────────────────────────────
 async function deleteItem(id) {
   const item = items.find(it => it.id === id);
   if (!item || !await askConfirm({ title: 'حذف هذا المنتج؟', name: item.name, image: imagesOf(item)[0] })) return;
@@ -681,9 +640,6 @@ async function deleteSelectedItems() {
   } catch (err) { toast('خطأ: ' + err.message, true); }
 }
 
-// ── ITEM PANEL ─────────────────────────────────────────
-// One object per opening. An upload that finishes after the panel moved on
-// to another product still lands in the form it was started from.
 let form = null;
 
 function openItemPanel(item = null, catId = '', condition = 'مستعمل') {
@@ -700,7 +656,6 @@ function openItemPanel(item = null, catId = '', condition = 'مستعمل') {
   document.body.style.overflow = 'hidden';
   document.querySelector('.panel-body').scrollTop = 0;
   pushOverlay('panel');
-  // No focus jump on touch: it would pop the keyboard over the form.
   if (matchMedia('(hover: hover)').matches) (($('cat-pick').hidden ? $('item-name') : $('cat-pick-search'))).focus();
   if (item) refreshOpenItem(form, item);
 }
@@ -726,8 +681,8 @@ function readForm() {
   const qty = $('item-quantity').value;
   return {
     name:          $('item-name').value.trim(),
-    imageUrl:      form.images[0] || '', // Keep for backward compatibility
-    images:        [...form.images],     // First image is the main one
+    imageUrl:      form.images[0] || '',
+    images:        [...form.images],
     categoryID:    form.catId,
     condition:     document.querySelector('[name="item-condition"]:checked')?.value || 'مستعمل',
     genre:         [...document.querySelectorAll('#item-genre-wrap .genre-tag.active')].map(b => b.dataset.value),
@@ -740,8 +695,6 @@ function readForm() {
   };
 }
 
-// The list may come from this browser's saved copy, so the product being
-// edited is read again (one read) in case another device changed it.
 async function refreshOpenItem(target, item) {
   let snap;
   try { snap = await getDoc(doc(db, 'Items', item.id)); } catch { return; }
@@ -755,8 +708,6 @@ async function refreshOpenItem(target, item) {
   }
   const { platform, ...fresh } = snap.data();
   Object.assign(item, fresh);
-  // Never overwrite what the user already typed. Saving sends changed
-  // fields only, so the other device's work is safe either way.
   if (target.dirty) return;
   const before = JSON.stringify(target.base);
   fillForm(item, 'مستعمل');
@@ -767,7 +718,6 @@ async function refreshOpenItem(target, item) {
   }
 }
 
-// Returns false when the user chose to stay.
 const unsaved = () => !!form && (form.dirty || form.uploads > 0);
 
 async function closeItemPanel(force = false) {
@@ -862,7 +812,6 @@ async function saveItem(addAnother = false) {
   if (!data.name)                       return fail('اكتب اسم المنتج', $('item-name'));
   if (data.originalPrice <= 0)          return fail('اكتب السعر', $('item-originalPrice'));
   if (data.discountPrice > data.originalPrice) return fail('السعر بعد الخصم أكبر من السعر الأصلي', $('item-discountPrice'));
-  // Older products may have no quantity at all; leave those as they are.
   if (data.quantity === null && (!id || base.quantity !== null)) return fail('اكتب الكمية', $('item-quantity'));
 
   const changes = Object.fromEntries(Object.entries(data)
@@ -878,7 +827,7 @@ async function saveItem(addAnother = false) {
       deleteStoredImages(base.images.filter(url => !data.images.includes(url)));
     } else {
       const docRef = await addDoc(collection(db, 'Items'), data);
-      items.unshift({ id: docRef.id, ...data }); // first, so it is easy to see
+      items.unshift({ id: docRef.id, ...data });
       rememberCat(data.categoryID);
     }
     catalogChanged();
@@ -894,7 +843,6 @@ async function saveItem(addAnother = false) {
   syncSaveButtons();
 }
 
-// ── EVENTS ─────────────────────────────────────────────
 const addInCurrentView = () => openItemPanel(null, view.catId);
 
 const CLICK_IDS = {
@@ -964,7 +912,6 @@ document.addEventListener('click', e => {
 
   const hit = attr => e.target.closest(`[data-${attr}]`);
   let el;
-  // From the drawer, the category takes over the drawer's history entry.
   const link = e.target.closest('a[href^="#"]');
   if (link && history.state?.overlay === 'side') {
     e.preventDefault();
@@ -1035,7 +982,7 @@ $('cat-search').addEventListener('input', renderSide);
 $('cat-pick-search').addEventListener('input', renderCatPicker);
 $('cat-pick-search').addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
-  e.preventDefault(); // Enter picks the first match instead of submitting
+  e.preventDefault();
   $('cat-pick-list').querySelector('button')?.click();
   $('item-name').focus();
 });
@@ -1043,8 +990,6 @@ $('cat-pick-search').addEventListener('keydown', e => {
 $('item-form').addEventListener('submit', e => { e.preventDefault(); saveItem(); });
 $('item-form').addEventListener('input', e => { if (form && e.target.id !== 'cat-pick-search') form.dirty = true; });
 $('item-image-file').addEventListener('change', e => { addImages(e.target.files); e.target.value = ''; });
-// Only a press that starts on the backdrop closes it, so dragging a text
-// selection out of a field does not.
 $('item-panel').addEventListener('mousedown', e => { if (e.target === $('item-panel')) closeItemPanel(); });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -1052,7 +997,6 @@ document.addEventListener('keydown', e => {
   else closeSide();
 });
 
-// Drop images anywhere on the panel
 $('item-panel').addEventListener('dragover', e => { e.preventDefault(); $('shots').classList.add('over'); });
 $('item-panel').addEventListener('dragleave', () => $('shots').classList.remove('over'));
 $('item-panel').addEventListener('drop', e => {
@@ -1061,7 +1005,6 @@ $('item-panel').addEventListener('drop', e => {
   addImages(e.dataTransfer.files);
 });
 
-// Drag to reorder categories (reorder mode only)
 let dragId = '';
 const rowOf = e => sorting ? e.target.closest?.('[data-cat-row]') : null;
 $('manage-cats').addEventListener('dragstart', e => { const r = rowOf(e); if (r) { dragId = r.dataset.catRow; r.classList.add('dragging'); } });
@@ -1075,7 +1018,6 @@ $('manage-cats').addEventListener('drop', e => {
   reorderCategory(dragId, categories.findIndex(c => c.id === r.dataset.catRow));
 });
 
-// One tooltip for the whole panel: anything with data-tip.
 function showTip(el) {
   const tip = $('tip');
   tip.textContent = el.dataset.tip;
@@ -1108,14 +1050,12 @@ function previewFile(inputId, nameId, imgId) {
 previewFile('cat-image-file', 'cat-img-fname', 'cat-add-preview');
 previewFile('cat-edit-image-file', 'cat-edit-fname', 'cat-edit-preview');
 
-// ── ORDERS (modular) ───────────────────────────────────
 initOrders({
   toast, icon, esc, matcher,
   onChange: salesChanged,
   onArrival: () => loadSales(false, salesChanged)
 });
 
-// ── GENRES (modular) ───────────────────────────────────
 initGenres({
   toast,
   linked: genreCount,

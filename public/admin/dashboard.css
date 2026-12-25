@@ -1,7 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
-   ADMIN DASHBOARD
-   Loaded after admin.css, which holds the login screen and base styles.
-   ═══════════════════════════════════════════════════════════════════ */
 .dash{
   --bg:#0b0e1d; --s1:#141830; --s2:#1c213e; --s3:#282f55;
   --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.17);
@@ -9,7 +5,6 @@
   --blue:#2a8cff; --blue-d:#0b6ae0; --red:#ff4a6b; --green:#46d68c; --gold:#ffc94d;
   --side:290px;
   background:var(--bg);color:var(--text);line-height:1.6;-webkit-tap-highlight-color:transparent}
-/* The store's blue and red, kept faint behind the content */
 .dash::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
   radial-gradient(60% 50% at 0 0,rgba(30,100,255,.2),transparent),
   radial-gradient(55% 50% at 100% 100%,rgba(255,25,60,.13),transparent),var(--bg)}
@@ -19,7 +14,6 @@
 .dash .i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;
   stroke-linecap:round;stroke-linejoin:round}
 
-/* ── Buttons ─────────────────────────── */
 .btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;
   padding:0 18px;border:1px solid transparent;border-radius:10px;font-size:.92rem;font-weight:600;
   cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
@@ -36,7 +30,6 @@
 .icon-btn:hover{background:var(--s3);color:var(--text)!important}
 .icon-btn[aria-pressed="true"]{background:var(--blue-d);color:#fff!important}
 
-/* ── Search + selects ────────────────── */
 .search{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;flex:1;min-width:0;
   background:var(--s1);border:1px solid var(--line);border-radius:10px;color:var(--mute);cursor:text}
 .search:focus-within{border-color:var(--blue)}
@@ -47,7 +40,6 @@
 .search-sm input{font-size:.88rem}
 
 
-/* ── Shell + sidebar ─────────────────── */
 .shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;height:100dvh;display:flex;flex-direction:column;
   background:var(--s1);border-inline-end:1px solid var(--line)}
@@ -92,7 +84,6 @@
   text-decoration:none;cursor:pointer}
 .side-foot>*:hover{background:var(--s2);color:var(--text)!important}
 
-/* ── Main ────────────────────────────── */
 .main{padding:0 28px 100px;min-width:0}
 .topbar{position:sticky;top:0;z-index:20;display:flex;gap:12px;padding:16px 28px;margin-inline:-28px;
   background:rgba(11,14,29,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -125,7 +116,6 @@
   background:rgba(42,140,255,.13);color:#9dcaff!important;font-size:.9rem;text-align:start;cursor:pointer}
 .elsewhere:hover{background:rgba(42,140,255,.2)}
 
-/* ── Product cards ───────────────────── */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
 .empty{grid-column:1/-1;padding:56px 16px;text-align:center;color:var(--mute)}
 .empty .btn2{margin-top:14px}
@@ -157,8 +147,6 @@
 .buy .icon-btn{margin-inline-end:-8px}
 .buy .icon-btn:hover{color:var(--red)!important}
 
-/* Touch: no stray checkboxes or delete buttons next to a scrolling thumb.
-   Selecting has its own mode, deleting lives inside the product. */
 @media(hover:none){
   .grid:not(.picking) .pick,.grid.rows:not(.picking) .pick{display:none}
   .card .buy .icon-btn{display:none}
@@ -167,7 +155,6 @@
 .ghost .info{min-height:92px}
 .rows .ghost .info{min-height:0}
 
-/* Compact rows: the same card, laid out on one line */
 .grid.rows{grid-template-columns:minmax(0,1fr);gap:6px}
 .rows .card{flex-direction:row;align-items:center;padding-inline:8px 14px}
 .rows .pick{position:static}
@@ -182,14 +169,12 @@
 .rows .out .qty,.qty.zero{color:var(--red)}
 .more{text-align:center;margin-top:24px}
 
-/* ── Bulk bar ────────────────────────── */
 .bulk{position:fixed;bottom:20px;inset-inline-start:calc(var(--side) + (100vw - var(--side))/2);
   transform:translateX(50%);z-index:30;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;
   padding-inline:18px 12px;background:var(--s3);border:1px solid var(--line2);border-radius:14px;
   box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .bulk b{white-space:nowrap;margin-inline-end:8px}
 
-/* ── Forms ───────────────────────────── */
 .f{display:block;margin-bottom:20px;min-width:0}
 .f-label{display:block;margin-bottom:7px;font-size:.88rem;font-weight:600}
 .f-label small{color:var(--mute);font-weight:400;font-size:.8rem;margin-inline-start:6px}
@@ -207,7 +192,6 @@
 .file img{width:32px;height:32px;border-radius:6px;object-fit:cover}
 .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 
-/* ── Item panel ──────────────────────── */
 .panel-wrap{position:fixed;inset:0;z-index:100;background:rgba(5,6,14,.7)}
 .panel{position:absolute;inset-block:0;inset-inline-end:0;width:min(580px,100vw);display:flex;flex-direction:column;
   background:var(--s1);border-inline-start:1px solid var(--line)}
@@ -256,7 +240,7 @@
 .seg span{display:block;padding:7px;border-radius:7px;text-align:center;font-size:.92rem;font-weight:600;color:var(--mute)}
 .seg input:checked+span{background:var(--s3);color:#fff}
 .seg input:focus-visible+span{outline:2px solid var(--blue)}
-#item-genre-wrap{max-height:none;margin:0} /* always open: no list scrolling inside the form */
+#item-genre-wrap{max-height:none;margin:0}
 .cat-pick-list .genre-tag{color:var(--text);font-weight:600;white-space:normal}
 .cat-pick-list .genre-tag.active{background:rgba(42,140,255,.2);color:#fff}
 .tick{display:grid;place-items:center;width:22px;height:22px;flex:none;border:1px solid var(--line2);border-radius:6px;color:transparent}
@@ -266,7 +250,6 @@
 .check input{width:20px;height:20px;accent-color:var(--blue)}
 .check small{display:block;color:var(--mute);font-weight:400;font-size:.8rem}
 
-/* ── Dialogs ─────────────────────────── */
 .dlg{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,6,14,.7)}
 .dlg-card{max-height:100%;overflow-y:auto;width:min(440px,100%);padding:24px;background:var(--s1);border:1px solid var(--line);border-radius:16px}
 .dlg-card h2{font-size:1.15rem;margin-bottom:18px}
@@ -274,7 +257,6 @@
 .dlg-foot .btn2-primary{flex:1}
 .dash .toast{max-width:92vw}
 
-/* ── Dropdowns ───────────────────────── */
 .dd-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}
 .dd{display:inline-flex;align-items:center;gap:10px;height:42px;padding:0 14px;background:var(--s1);border:1px solid var(--line);
   border-radius:12px;font-size:.86rem;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s}
@@ -296,14 +278,12 @@
 .dd-pop [aria-selected=true] .i{opacity:1}
 .dd-pop>.active,.dd-pop>:hover{background:var(--s3)}
 
-/* ── Tooltip ─────────────────────────── */
 .tip{position:fixed;top:0;left:0;z-index:140;max-width:270px;padding:9px 13px;background:#f2f4fc;color:#1a1f3a;border-radius:10px;
   font-size:.84rem;line-height:1.55;white-space:pre-line;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s}
 .tip::first-line{font-weight:700}
 .tip.show{opacity:1;visibility:visible}
 .dash .toast{white-space:pre-line;text-align:center}
 
-/* ── Overview ────────────────────────── */
 .home{padding-top:4px}
 .home-head{display:flex;align-items:center;gap:14px;min-height:44px;margin:26px 0 12px}
 .home-head:first-child{margin-top:4px}
@@ -381,7 +361,6 @@ a.bar:hover{background:var(--s2)}
 .seg.small button{padding:0 16px;border:0;border-radius:7px;background:none;color:var(--mute);font-size:.86rem;font-weight:600;cursor:pointer}
 .seg.small [aria-pressed=true]{background:var(--s3);color:#fff}
 
-/* ── Category analysis ───────────────── */
 .has-out{color:var(--red)!important}
 .metric{margin-bottom:12px}
 .cats{padding:10px}
@@ -423,7 +402,6 @@ a.bar:hover{background:var(--s2)}
 .wide{width:100%;margin-top:10px}
 .top small{color:var(--mute)}
 
-/* ── Orders ──────────────────────────── */
 #order-chips{margin-bottom:16px}
 .dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--mute)}
 .dot.new{background:var(--blue)}.dot.ok{background:var(--gold)}.dot.done{background:var(--green)}.dot.off{background:var(--red)}
@@ -462,7 +440,6 @@ a.bar:hover{background:var(--s2)}
   font-size:.9rem;font-weight:600;cursor:pointer}
 .order-foot .seg button:hover{color:var(--text)}
 .order-foot .seg [aria-pressed=true]{background:var(--s3);color:#fff}
-/* "Are you sure?" */
 .confirm{text-align:center}
 .confirm-icon{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 14px;border-radius:50%;background:rgba(255,74,107,.14);color:var(--red)}
 .confirm-icon .i{width:28px;height:28px}
@@ -478,7 +455,6 @@ a.bar:hover{background:var(--s2)}
 #orders-list.enter .order{animation:rise .28s cubic-bezier(.2,.7,.3,1) backwards}
 #orders-list.enter .order:nth-child(n+3){animation-delay:.05s}
 
-/* ── Manage ──────────────────────────── */
 .manage-bar{display:flex;align-items:center;gap:10px}
 .manage-bar .cat-tabs{margin-inline-end:auto}
 .manage-bar .btn2{min-height:52px}
@@ -506,7 +482,6 @@ a.bar:hover{background:var(--s2)}
 .box-head [aria-pressed=true]{background:var(--blue-d);border-color:transparent}
 .hint{margin:6px 0 10px;color:var(--mute);font-size:.86rem}
 
-/* ── Motion: opacity and transform only, once per navigation ── */
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes grow-y{from{transform:scaleY(0)}}
 @keyframes grow-x{from{transform:scaleX(0)}}
@@ -529,7 +504,6 @@ a.bar:hover{background:var(--s2)}
 .card .cover img{transition:transform .3s}
 @media(hover:hover){.grid:not(.rows) .card:hover .cover img{transform:scale(1.04)}}
 
-/* ── Tablets and phones ──────────────── */
 @media(max-width:900px){
   .shell{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;inset-block:0;inset-inline-start:0;z-index:60;width:min(340px,90vw);visibility:hidden;
@@ -546,7 +520,6 @@ a.bar:hover{background:var(--s2)}
   .main{padding:0 16px calc(96px + env(safe-area-inset-bottom))}
   .topbar{margin-inline:-16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
 
-  /* Categories, one swipe away */
   .cat-strip{display:flex;gap:4px;margin-inline:-16px;padding:4px 12px 10px;overflow-x:auto;scrollbar-width:none}
   .cat-strip::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
   .cat-strip a{flex:0 0 82px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--mute);
@@ -562,7 +535,7 @@ a.bar:hover{background:var(--s2)}
   .tabs .on{color:#fff!important}
   .tabs .tab-add{background:var(--blue-d);color:#fff!important;border-radius:16px}
   .tabs .tab-add .i{width:26px;height:26px}
-  #view-head .head-add{display:none} /* the + below adds to this category */
+  #view-head .head-add{display:none}
   .view-head{flex-wrap:wrap}
   .cat-tabs{flex:1 1 150px}
   .cat-tabs a{flex:1;padding:0 8px}
@@ -577,15 +550,13 @@ a.bar:hover{background:var(--s2)}
   .bulk{inset-inline:12px;bottom:calc(78px + env(safe-area-inset-bottom));transform:none;flex-wrap:wrap}
   .bulk b{flex-basis:100%}
   .bulk .btn2{flex:1;padding:0 8px;font-size:.84rem}
-  /* Up top, clear of the tab bar and the form's save buttons */
   .dash .toast{top:calc(14px + env(safe-area-inset-top));bottom:auto}
-  /* iOS zooms the page when a focused field is under 16px */
   .dash input,.dash select,.dash textarea{font-size:16px!important}
 }
 @media(max-width:600px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   #view-head{padding:8px 14px;gap:8px;margin:0 0 12px;border-radius:14px}
-  #view-head .thumb{display:none} /* already highlighted in the strip above */
+  #view-head .thumb{display:none}
   .view-title h1{font-size:1.1rem}
   .view-title p{gap:0 12px;font-size:.8rem}
   .sync{font-size:.8rem}
@@ -662,7 +633,6 @@ a.bar:hover{background:var(--s2)}
   .dlg{align-items:flex-end;padding:0}
   .dlg-card{border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 }
-/* Finger-sized targets on touch screens */
 @media(hover:none){
   .seg.small{height:50px}
   .sync{min-height:40px}
@@ -671,7 +641,6 @@ a.bar:hover{background:var(--s2)}
 }
 @media(prefers-reduced-motion:reduce){.dash *{transition:none!important;animation:none!important}}
 
-/* Cards off screen cost nothing until they are scrolled to */
 .card{content-visibility:auto;contain-intrinsic-size:auto 320px}
 .rows .card{contain-intrinsic-size:auto 68px}
 @media(max-width:600px){.rows .card{contain-intrinsic-size:auto 90px}}

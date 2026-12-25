@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  TRAILER MODULE
-//  YouTube / Dailymotion embed modal.
-// ═══════════════════════════════════════════════════════════════════
-
 import { decodeOnclick, extractYouTubeId } from './utils.js';
 
 const PLAY_SVG = `<svg width='12' height='12' viewBox='0 0 24 24' fill='currentColor'><path d='M8 5v14l11-7z'/></svg>`;
@@ -54,7 +49,7 @@ export function closeTrailer(event) {
   const frameWrap = document.getElementById('trailer-frame-wrap');
   if (!modal || !frameWrap) return;
   modal.classList.remove('active');
-  frameWrap.innerHTML = ''; // stops playback by detaching the iframe
+  frameWrap.innerHTML = '';
   if (!document.getElementById('game-detail-modal')?.classList.contains('active')) {
     document.body.style.overflow = '';
   }

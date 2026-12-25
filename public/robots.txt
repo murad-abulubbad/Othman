@@ -1,9 +1,3 @@
-# Every path on this site rewrites to index.html, and index.html reads
-# the whole catalog out of Firestore. A crawler probing URLs therefore
-# costs real money per request — so only the crawlers worth paying for
-# are allowed through.
-
-# Search engines that actually send customers.
 User-agent: Googlebot
 Allow: /
 
@@ -13,8 +7,6 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-# SEO and market-analysis crawlers. They bring no visitors and hit
-# small sites relentlessly.
 User-agent: AhrefsBot
 Disallow: /
 
@@ -45,7 +37,6 @@ Disallow: /
 User-agent: serpstatbot
 Disallow: /
 
-# Everything else: the storefront only, never the back office.
 User-agent: *
 Disallow: /admin.html
 Disallow: /admin/

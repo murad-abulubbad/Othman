@@ -1,14 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  GENRES MODULE  (admin)
-//  Manages the dynamic `Genres` Firestore collection: list, add/edit/delete
-//  modals, and the selectable genre tags inside the item modal.
-//  A genre linked to products cannot be deleted.
-//
-//  Genres schema: { name: string, emoji: string (optional), order: number }
-//  Items store genre NAMES (an array of strings), so a rename here is also
-//  written to the items that carry the old name. Deleting never edits items.
-// ═══════════════════════════════════════════════════════════════════
-
 import { db } from '../firebase.js';
 import {
   collection, getDocs, getCountFromServer, addDoc, updateDoc, deleteDoc, doc, query, where
@@ -17,9 +6,6 @@ import { askConfirm } from './confirm.js';
 
 const $ = (id) => document.getElementById(id);
 
-// Catalog text is typed into this panel, but it is still rendered back
-// through innerHTML — an apostrophe or angle bracket in a product name
-// would break the markup, and imported data could carry worse.
 const esc = v => String(v ?? '')
   .replace(/&/g, '&amp;')
   .replace(/</g, '&lt;')
@@ -27,15 +13,13 @@ const esc = v => String(v ?? '')
   .replace(/"/g, '&quot;')
   .replace(/'/g, '&#39;');
 
-// ── State / dependencies ────────────────────────────────────────────
 let genres = [];
 let _toast = (msg) => console.log(msg);
 let _onChange = () => {};
-let _linked = () => null;            // products carrying a genre; null = not loaded yet
-let _isMatch = () => () => true;     // the management page's search
+let _linked = () => null;
+let _isMatch = () => () => true;
 let _refresh = () => {};
 
-// Expose the loaded genres to the rest of the admin panel.
 export function getGenres() { return genres; }
 
 const svg = name => `<svg class="i"><use href="#i-${name}"/></svg>`;
@@ -43,10 +27,6 @@ const svg = name => `<svg class="i"><use href="#i-${name}"/></svg>`;
 export const lockedText = (what, n) => n == null ? 'جاري تحميل المنتجات'
   : `لا يمكن حذف هذا ${what}\nمرتبط بمنتجات، عددها: ${n}`;
 
-// One category or genre on the management page. `kind` is 'cat' or 'genre',
-// `n` the number of linked products (null while unknown): anything but 0 locks
-// deletion. aria-disabled, not disabled: the lock must still explain itself on
-// hover and tap.
 export function manageCard({ kind, what, id, name, n, media, href, sorting }) {
   const safe = esc(name), key = esc(id);
   const main = `${media}<span class="mc-text"><b>${safe}</b><small>${n == null ? '...' : n ? `المنتجات: ${n}` : 'بدون منتجات'}</small></span>`;
@@ -60,21 +40,18 @@ export function manageCard({ kind, what, id, name, n, media, href, sorting }) {
     ${href && !sorting ? `<a class="mc-main" href="${href}">${main}</a>` : `<div class="mc-main">${main}</div>`}${tools}</div>`;
 }
 
-// Fill from the local catalog cache, without reading Firestore.
 export function setGenres(list) { genres = list || []; renderGenres(); }
 
 function bustStoreCache() {
   try { localStorage.removeItem('ofg_data_cache'); } catch {}
 }
 
-// ── Load ─────────────────────────────────────────────────────────────
 export async function loadGenres() {
   const snap = await getDocs(collection(db, 'Genres'));
   setGenres(snap.docs.map(d => ({ id: d.id, ...d.data() }))
     .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || 0));
 }
 
-// ── Render: genres list + items filter dropdown ───────────────
 export function renderGenres() {
   const filterSel = $('filter-genre');
   if (filterSel) {
@@ -92,9 +69,6 @@ export function renderGenres() {
   })).join('') || `<p class="empty">${genres.length ? 'لا يوجد نوع بهذا الاسم' : 'لا توجد أنواع بعد'}</p>`;
 }
 
-// Render the selectable genre tags inside the item modal. Any value stored on
-// the item that no longer exists in the Genres collection is still shown (and
-// kept active) so editing/saving never silently wipes legacy data.
 export function renderGenreTags(selectedValues = []) {
   const wrap = $('item-genre-wrap');
   if (!wrap) return;
@@ -110,7 +84,6 @@ export function renderGenreTags(selectedValues = []) {
   }).join('') || '<p>لا توجد أنواع بعد. أضفها من «إدارة التصنيفات والأنواع» في القائمة.</p>';
 }
 
-// ── CRUD ─────────────────────────────────────────────────────────────
 async function addGenre() {
   const name = $('genre-name').value.trim();
   if (!name) return;
@@ -149,7 +122,6 @@ async function saveGenreEdit() {
     const idx = genres.findIndex(g => g.id === id);
     if (idx !== -1) { genres[idx].name = name; }
 
-    // Update all Items that carry the old genre name
     if (oldName && oldName !== name) {
       const snap = await getDocs(query(collection(db, 'Items'), where('genre', 'array-contains', oldName)));
       const updates = snap.docs.map(d => {
@@ -170,9 +142,6 @@ async function saveGenreEdit() {
   } catch (e) { _toast('خطأ: ' + e.message, true); }
 }
 
-// A genre linked to products must never be deleted. Checked on the loaded
-// products and then on the server, because this browser's copy may be old. If
-// the server cannot be asked, nothing is deleted.
 let deleting = false;
 async function deleteGenre(id) {
   const g = genres.find(x => x.id === id);
@@ -185,7 +154,6 @@ async function deleteGenre(id) {
   try {
     let live;
     try {
-      // Old products may hold a single name instead of a list.
       const counts = await Promise.all(['array-contains', '=='].map(op =>
         getCountFromServer(query(collection(db, 'Items'), where('genre', op, g.name)))));
       live = counts.reduce((sum, c) => sum + c.data().count, 0);
@@ -206,13 +174,6 @@ async function deleteGenre(id) {
   finally { deleting = false; }
 }
 
-// ── Wire up buttons + event delegation ───────────────────────────────
-// Call once after the DOM is ready. `toast` is injected from admin.js so
-// notifications stay consistent across the panel.
-// `onChange(oldName, newName)` lets admin.js keep its loaded items in step
-// with a rename (a delete has newName null, an addition has oldName null).
-// `linked(name)`, `isMatch()` and `refresh()` give this module the loaded
-// products, the page's search and a full reload.
 export function initGenres({ toast, onChange, linked, isMatch, refresh } = {}) {
   if (typeof toast === 'function') _toast = toast;
   if (typeof onChange === 'function') _onChange = onChange;
@@ -221,45 +182,37 @@ export function initGenres({ toast, onChange, linked, isMatch, refresh } = {}) {
   if (refresh) _refresh = refresh;
 
   document.addEventListener('click', (e) => {
-    // Open add modal
     if (e.target.closest('#genre-add-btn')) {
       $('genre-name').value = '';
       $('genre-add-modal').style.display = 'flex';
       $('genre-name').focus();
       return;
     }
-    // Close add modal
     if (e.target.closest('#genre-cancel-btn')) {
       $('genre-add-modal').style.display = 'none';
       return;
     }
-    // Save new genre
     if (e.target.closest('#genre-save-btn')) {
       addGenre();
       return;
     }
-    // Close edit modal
     if (e.target.closest('#genre-edit-cancel-btn')) {
       $('genre-edit-modal').style.display = 'none';
       return;
     }
-    // Save genre edit
     if (e.target.closest('#genre-edit-save-btn')) {
       saveGenreEdit();
       return;
     }
-    // Card: edit
     const editBtn = e.target.closest('[data-genre-edit]');
     if (editBtn) {
       const g = genres.find(x => x.id === editBtn.dataset.genreEdit);
       if (g) openGenreEdit(g);
       return;
     }
-    // Card: delete (a locked one only explains itself, see admin.js)
     const delBtn = e.target.closest('[data-genre-del]');
     if (delBtn) { if (!delBtn.classList.contains('locked')) deleteGenre(delBtn.dataset.genreDel); return; }
 
-    // Toggle selectable genre tags inside the item modal.
     const genreTag = e.target.closest('#item-genre-wrap .genre-tag');
     if (genreTag) {
       genreTag.setAttribute('aria-pressed', genreTag.classList.toggle('active'));

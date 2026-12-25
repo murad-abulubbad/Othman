@@ -1,9 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
-   OTHMAN FOR GAMING — main stylesheet entry.
-   This file just composes the parts/ in a deliberate cascade order.
-   Each part lives in css/parts/ and owns a single responsibility.
-   ═══════════════════════════════════════════════════════════════════ */
-
 @import url('parts/01-base.css');
 @import url('parts/02-navbar.css');
 @import url('parts/03-hero.css');

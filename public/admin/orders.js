@@ -1,12 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  ORDERS MODULE  (admin)
-//  The orders section: live list per status, details, status change, delete.
-//
-//  Reads: each status is subscribed to once, when it is first opened, and
-//  stays live until logout. Going back and forth costs nothing more; after
-//  that only orders that change are read.
-// ═══════════════════════════════════════════════════════════════════
-
 import { db } from '../firebase.js';
 import {
   collection, query, where, orderBy, limit, onSnapshot, updateDoc, deleteDoc, doc
@@ -18,13 +9,13 @@ const TONE = { 'جديد': 'new', 'مؤكد': 'ok', 'منجز': 'done', 'ملغ�
 const PAGE = 50;
 
 const $ = id => document.getElementById(id);
-const feeds = new Map();      // status → { orders, size, error, stop }
-const open  = new Set();      // expanded order ids
-const mine  = new Set();      // orders this browser just moved: not "new arrivals"
+const feeds = new Map();
+const open  = new Set();
+const mine  = new Set();
 let status  = STATUSES[0];
 let text    = '';
 let visible = false;
-let ui;                       // { toast, icon, esc, matcher, onArrival, onChange }
+let ui;
 
 export function initOrders(deps) {
   ui = deps;
@@ -84,7 +75,6 @@ export function renderOrders(animate = false) {
   const box = $('orders-list');
   box.classList.toggle('enter', animate);
   if (feed.error) {
-    // Firestore puts a "create this index" link in the message when one is missing.
     const link = /https:\/\/console\.firebase\.google\.com\/\S+/.exec(feed.error)?.[0];
     box.innerHTML = `<div class="empty">تعذّر تحميل الطلبات<br>${link
       ? `<a class="btn2 btn2-ghost" href="${esc(link)}" target="_blank" rel="noopener">إنشاء الفهرس المطلوب</a>`

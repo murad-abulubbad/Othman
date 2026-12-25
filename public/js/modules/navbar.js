@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  NAVBAR MODULE
-//  Shrink the navbar on scroll (throttled with rAF).
-// ═══════════════════════════════════════════════════════════════════
-
 export function initNavbar() {
   const navbar = document.getElementById('navbar');
   if (!navbar) return;

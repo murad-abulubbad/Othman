@@ -1,9 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  CATEGORY ANALYSIS  (admin)
-//  The comparison table on the overview, and one full page per category.
-//  Uses the products and orders already in memory: no extra reads.
-// ═══════════════════════════════════════════════════════════════════
-
 import { num, money, tile, bars, chart, productList, countUp } from './charts.js';
 import { salesState, summarize, productFinder } from './sales.js';
 
@@ -21,7 +15,6 @@ const METRICS = {
 export function setMetric(key) { if (METRICS[key]) sortBy = key; }
 export function toggleAll() { showAll = !showAll; }
 
-// One row of figures per category, plus "no category" when it has products.
 function analyze({ items, categories, isSoldOut, finalPrice }) {
   const rows = new Map(categories.map(c => [c.id, { cat: c, items: [], pieces: 0, value: 0, out: 0, sold: 0, soldQty: 0 }]));
   const none = { cat: null, items: [], pieces: 0, value: 0, out: 0, sold: 0, soldQty: 0 };
@@ -74,7 +67,6 @@ export function categoryTable(ctx) {
     </div>`;
 }
 
-// Switch between a category's analysis and its products, and add to it.
 export function categoryActions(cat, on, { esc, icon }) {
   const id = encodeURIComponent(cat.id);
   const tab = (type, label) => `<a href="#${type}/${id}"${type === on ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -84,7 +76,6 @@ export function categoryActions(cat, on, { esc, icon }) {
 
 const RANGES = [[0, 10], [10, 20], [20, 30], [30, 50], [50, Infinity]];
 
-// Products available against sold out, as one bar split in two.
 function availability(n, out) {
   const parts = [['متوفر', n - out, 'in'], ['نفذ', out, 'gone']];
   return `<div class="split" role="img" aria-label="${parts.map(([l, v]) => `${l}: ${v}، ${pct(v, n)}%`).join('. ')}">${parts.map(([l, v, c]) =>

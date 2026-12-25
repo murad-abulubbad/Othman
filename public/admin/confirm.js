@@ -1,10 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  CONFIRM MODULE  (admin)
-//  The one "are you sure?" window. Every delete goes through it.
-//  askConfirm() resolves true only when the red button is pressed: cancel,
-//  Escape, a click outside and the phone's Back button all answer "no".
-// ═══════════════════════════════════════════════════════════════════
-
 const $ = id => document.getElementById(id);
 let busy = false;
 
@@ -22,7 +15,7 @@ export function askConfirm({ title, name = '', text = 'لا يمكن الترا�
     $('confirm-img').hidden = !image;
     if (image) $('confirm-img').src = image; else $('confirm-img').removeAttribute('src');
     box.style.display = 'flex';
-    $('confirm-cancel').focus();   // a stray Enter never deletes
+    $('confirm-cancel').focus();
     history.pushState({ overlay: 'confirm' }, '');
 
     let answer = false;
@@ -35,7 +28,6 @@ export function askConfirm({ title, name = '', text = 'لا يمكن الترا�
       busy = false;
       resolve(answer);
     };
-    // Leave through the history entry added above, then answer.
     let leaving = false;
     const leave = yes => {
       if (leaving) return;
@@ -49,7 +41,7 @@ export function askConfirm({ title, name = '', text = 'لا يمكن الترا�
     };
     const key = e => {
       if (e.key === 'Escape') { e.stopPropagation(); leave(false); }
-      if (e.key === 'Tab') {     // keep focus inside
+      if (e.key === 'Tab') {
         e.preventDefault();
         $(document.activeElement === $('confirm-cancel') ? 'confirm-ok' : 'confirm-cancel').focus();
       }

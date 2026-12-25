@@ -1,25 +1,15 @@
-// ═══════════════════════════════════════════════════════════════════
-//  FILTER MODULE
-//  Per-category filter bar: search + price slider + condition + genre.
-// ═══════════════════════════════════════════════════════════════════
-
 import { renderGameGrid } from './products.js';
 
-// Normalize misspelled genre names from Firestore
 const genreNormalize = { 'طخاخة': 'طخطخه', 'أكشن': 'أكشن و مغامرات', 'أكشن مغامرات': 'أكشن و مغامرات', 'VR': 'واقع افتراضي' };
 
-// Build filter bar HTML dynamically based on available genres and conditions
 function buildFilterBarHtml(catId, catName, items) {
-  // Get unique conditions and genres from items
   const conditions = new Set();
   const genres = new Set();
   
   items.forEach(item => {
-    // Add condition
     if (item.condition) {
       conditions.add(item.condition);
     }
-    // Add genres
     if (Array.isArray(item.genre)) {
       item.genre.forEach(g => genres.add(g));
     } else if (item.genre) {
@@ -27,7 +17,6 @@ function buildFilterBarHtml(catId, catName, items) {
     }
   });
   
-  // Build condition options
   const conditionOptions = ['<div class="custom-option" data-value="">الكل</div>'];
   conditions.forEach(c => {
     conditionOptions.push(`<div class="custom-option" data-value="${c}">${c}</div>`);
@@ -36,7 +25,6 @@ function buildFilterBarHtml(catId, catName, items) {
   const normalizedGenres = new Set();
   genres.forEach(g => normalizedGenres.add(genreNormalize[g] || g));
 
-  // Build genre options dynamically - only show genres that exist in items
   const genreOptions = ['<div class="custom-option" data-value="">الكل</div>'];
   const genreLabels = {
     'أكشن و مغامرات': 'أكشن و مغامرات',
@@ -58,7 +46,6 @@ function buildFilterBarHtml(catId, catName, items) {
     genreOptions.push(`<div class="custom-option" data-value="${g}">${label}</div>`);
   });
   
-  // Hide dropdowns if no options available
   const conditionDisplay = conditions.size > 0 ? '' : 'style="display:none"';
   const genreDisplay = genres.size > 0 ? '' : 'style="display:none"';
   
@@ -91,8 +78,6 @@ function buildFilterBarHtml(catId, catName, items) {
 
 export { buildFilterBarHtml };
 
-// ── Per-category filter setup ───────────────────────────────────────
-
 export function setupCategoryFilter(catId, catName, items, color) {
   const searchInput = document.querySelector(`.cat-filter-search[data-cat="${catId}"]`);
   if (!searchInput) return;
@@ -104,7 +89,6 @@ export function setupCategoryFilter(catId, catName, items, color) {
   let searchTimer = null;
   let sliderFrame = 0;
 
-  // Configure slider based on actual price range.
   if (priceSlider) {
     const maxItemPrice = Math.max(...items.map(i => i.price || i.originalPrice || 0), 10);
     const sliderMax = Math.ceil(maxItemPrice / 5) * 5;
@@ -161,16 +145,13 @@ export function setupCategoryFilter(catId, catName, items, color) {
     const dropdown = wrap.querySelector('.custom-select-dropdown');
     const type = wrap.dataset.type;
 
-    // Toggle dropdown on button click
     btn.onclick = function(e) {
       e.stopPropagation();
       const isOpen = dropdown.classList.contains('open');
-      // Close all other dropdowns first
       document.querySelectorAll('.custom-select-dropdown.open').forEach(d => {
         d.classList.remove('open');
         d.previousElementSibling?.classList.remove('active');
       });
-      // Toggle current
       if (!isOpen) {
         dropdown.classList.add('open');
         btn.classList.add('active');
@@ -180,7 +161,6 @@ export function setupCategoryFilter(catId, catName, items, color) {
       }
     };
 
-    // Handle option selection
     wrap.querySelectorAll('.custom-option').forEach(opt => {
       opt.onclick = function(e) {
         e.stopPropagation();
@@ -205,12 +185,10 @@ export function setupCategoryFilter(catId, catName, items, color) {
   });
 }
 
-// ── Single shared "close all dropdowns" handler ───────────────────
 let _dropdownHandlerAttached = false;
 export function attachDropdownCloseHandler() {
   if (_dropdownHandlerAttached) return;
   _dropdownHandlerAttached = true;
-  // Close dropdowns when clicking outside
   document.addEventListener('click', (e) => {
     if (e.target.closest('.custom-select-wrap')) return;
     document.querySelectorAll('.custom-select-dropdown.open').forEach(d => {

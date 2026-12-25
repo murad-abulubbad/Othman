@@ -1,15 +1,4 @@
-// ═══════════════════════════════════════════════════════════════════
-//  EFFECTS MODULE
-//  Lightweight visual flourishes.
-//  - background floating symbols
-//  - stats counter animation (one-shot)
-//  - price counter animation (one-shot)
-//  - click ripple + PlayStation particles (DESKTOP ONLY)
-// ═══════════════════════════════════════════════════════════════════
-
 import { IS_TOUCH, IS_MOBILE } from './state.js';
-
-// ── 1. Background PS symbols ────────────────────────────────────────
 
 const BG_SYMBOL_VARIANTS = [
   { ch: '✕', cls: 's-x' },
@@ -42,11 +31,6 @@ export function generateBgSymbols() {
   wrap.appendChild(frag);
 }
 
-// ── Ticker pause / resume ─────────────────────────────────────────
-// The news ticker uses a CSS `tickerScroll` animation that runs forever.
-// When the ticker scrolls off-screen we pause it (zero compositor work)
-// and resume it when it comes back. The same trick applies to the price
-// pulse and any other infinite animations.
 let _tickerIO = null;
 let _tickerVisibilityHandler = null;
 export function initTickerVisibility() {
@@ -55,7 +39,6 @@ export function initTickerVisibility() {
   const tickerWrap = document.getElementById('news-ticker-wrap');
   if (!tickerWrap) return;
 
-  // Replace any previous observer so we don't leak listeners across re-renders.
   if (_tickerIO) _tickerIO.disconnect();
   _tickerIO = new IntersectionObserver((entries) => {
     entries.forEach(e => {
@@ -64,7 +47,6 @@ export function initTickerVisibility() {
   }, { threshold: 0.01 });
   _tickerIO.observe(tickerWrap);
 
-  // Pause when tab is hidden — battery + CPU win on backgrounded tabs.
   if (_tickerVisibilityHandler) {
     document.removeEventListener('visibilitychange', _tickerVisibilityHandler);
   }
@@ -73,8 +55,6 @@ export function initTickerVisibility() {
   };
   document.addEventListener('visibilitychange', _tickerVisibilityHandler);
 }
-
-// ── 2. Stats counter ────────────────────────────────────────────────
 
 export function initStatsCounter() {
   const statsSection = document.querySelector('.stats-section');
@@ -101,8 +81,6 @@ export function initStatsCounter() {
 
   observer.observe(statsSection);
 }
-
-// ── 3. Price counter on in-view ─────────────────────────────────────
 
 function animatePrice(el) {
   if (!el || el.dataset.animating === '1') return;
@@ -142,8 +120,6 @@ export function watchPrices(root = document) {
   root.querySelectorAll('.image-card-price').forEach(el => _priceObserver.observe(el));
 }
 
-// ── 4. Scroll reveal observer ───────────────────────────────────────
-
 export function initRevealObserver() {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
@@ -152,18 +128,14 @@ export function initRevealObserver() {
     rootMargin: '60px'
   });
 
-  // Initial reveal targets — Firestore loader observes new cards too.
   const selector = '.section-title, .section-line, .section-nav-card, .image-card';
   document.querySelectorAll(selector).forEach((el, i) => {
     el.style.transitionDelay = ((i % 6) * 0.08) + 's';
     observer.observe(el);
   });
 
-  // Expose so firestore loader can attach newly-rendered nodes.
   window._scrollRevealObserver = observer;
 }
-
-// ── 5. Click ripple + PS particles (DESKTOP ONLY) ───────────────────
 
 const RIPPLE_BTN_SELECTOR = '.btn-red, .btn-blue, .add-btn, .image-card-add, .image-card-trailer, .cart-checkout-btn, .nav-cart-btn';
 
@@ -181,7 +153,6 @@ function spawnRipple(e) {
   setTimeout(() => ripple.remove(), 700);
 }
 
-// PlayStation symbol particles on click (extracted from old click-particles.js).
 const PS_BUTTONS = [
   { symbol: '△', color: '#00d96b', glow: '0 0 6px #00d96b, 0 0 14px rgba(0,217,107,.7), 0 0 22px rgba(0,217,107,.4)' },
   { symbol: '◯', color: '#ff3b5c', glow: '0 0 6px #ff3b5c, 0 0 14px rgba(255,59,92,.7), 0 0 22px rgba(255,59,92,.4)' },

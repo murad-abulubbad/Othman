@@ -5,7 +5,6 @@ body{background:radial-gradient(ellipse 100% 80% at 0% 0%,rgba(30,100,255,.75),t
      linear-gradient(135deg,#0c1245 0%,#1a0d3a 50%,#3a0d18 100%);
      background-attachment:fixed;min-height:100vh;color:var(--w);font-family:'Cairo',sans-serif;direction:rtl}
 
-/* ΓöÇΓöÇ LOGIN ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 #login-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;
   justify-content:center;background:rgba(8,8,24,.88);backdrop-filter:blur(10px)}
 .login-card{background:var(--dk2);border:1px solid rgba(255,255,255,.1);border-radius:18px;
@@ -16,7 +15,6 @@ body{background:radial-gradient(ellipse 100% 80% at 0% 0%,rgba(30,100,255,.75),t
 .login-card p{font-size:.82rem;opacity:.55;margin-bottom:28px}
 .err-msg{color:var(--rb);font-size:.82rem;min-height:18px;margin:6px 0 10px}
 
-/* ΓöÇΓöÇ SHARED INPUTS / BUTTONS ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;text-align:right}
 .field label{font-size:.8rem;opacity:.65;font-weight:600}
 .field input,.field select,.field textarea,input.bare,select.bare{
@@ -38,7 +36,6 @@ input.bare:focus,select.bare:focus{border-color:var(--bb)}
 .btn-sm{padding:4px 11px;font-size:.78rem}
 .btn-block{width:100%;margin-top:6px;padding:12px}
 
-/* ΓöÇΓöÇ NAVBAR ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .admin-nav{display:flex;align-items:center;justify-content:space-between;
   padding:14px 28px;background:rgba(14,14,31,.88);backdrop-filter:blur(12px);
   border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;z-index:200}
@@ -46,11 +43,9 @@ input.bare:focus,select.bare:focus{border-color:var(--bb)}
 .admin-nav .brand span{font-size:1.05rem;font-weight:700;color:var(--rb)}
 .admin-nav .brand small{font-size:.72rem;opacity:.45}
 
-/* ΓöÇΓöÇ DASHBOARD LAYOUT ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 #dashboard{display:none}
 .admin-main{padding:24px 28px;max-width:1300px;margin:0 auto}
 
-/* ΓöÇΓöÇ STATS ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-bottom:26px}
 .stat-card{background:var(--dk2);border:1px solid rgba(255,255,255,.08);border-radius:13px;
   padding:20px 16px;text-align:center}
@@ -62,7 +57,6 @@ input.bare:focus,select.bare:focus{border-color:var(--bb)}
 .stat-card-total .s-num{font-size:2.4rem;color:#fff}
 .stat-card-total .s-lbl{color:var(--bb);opacity:.9;font-weight:700}
 
-/* ΓöÇΓöÇ SECTION BOX ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .section-box{background:var(--dk2);border:1px solid rgba(255,255,255,.08);
   border-radius:13px;padding:22px;margin-bottom:22px}
 .section-box-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:nowrap;cursor:pointer;user-select:none}
@@ -73,7 +67,6 @@ input.bare:focus,select.bare:focus{border-color:var(--bb)}
 .section-box.collapsed .section-box-head::after{transform:rotate(180deg)}
 .section-box.collapsed .section-box-body{display:none}
 
-/* ΓöÇΓöÇ TABLE ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.83rem}
 th{background:rgba(255,255,255,.05);padding:10px 12px;text-align:right;
@@ -91,14 +84,12 @@ tr.row-selected td{background:rgba(42,140,255,.08)}
 .badge-ps4{background:rgba(0,102,230,.22);color:var(--bb);border:1px solid rgba(42,140,255,.35)}
 .badge-ps5{background:rgba(230,0,41,.18);color:var(--rb);border:1px solid rgba(255,45,85,.3)}
 .badge-other{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7)}
-/* Quantity badges */
 .badge-ok{background:rgba(0,200,100,.18);color:#4ade80;border:1px solid rgba(74,222,128,.35)}
 .badge-warn{background:rgba(255,170,0,.18);color:#fbbf24;border:1px solid rgba(251,191,36,.35)}
 .badge-danger{background:rgba(230,0,41,.22);color:var(--rb);border:1px solid rgba(255,45,85,.4)}
 .td-actions{display:flex;gap:6px;flex-wrap:wrap}
 .empty-row td{text-align:center;padding:24px;opacity:.4}
 
-/* ΓöÇΓöÇ ITEM MODAL ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 #item-modal{position:fixed;inset:0;z-index:9000;display:none;
   align-items:center;justify-content:center;
   background:rgba(8,8,24,.85);backdrop-filter:blur(8px)}
@@ -111,18 +102,15 @@ tr.row-selected td{background:rgba(42,140,255,.08)}
 @media(max-width:520px){.form-row{grid-template-columns:1fr}}
 .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
 
-/* ΓöÇΓöÇ CAT ADD ROW ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .cat-add-row{display:flex;gap:10px;margin-bottom:18px;align-items:flex-end}
 .cat-add-row input{flex:1}
 
-/* ΓöÇΓöÇ TOAST ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
   background:rgba(42,140,255,.92);color:#fff;padding:10px 26px;border-radius:30px;
   font-size:.86rem;z-index:99999;opacity:0;transition:opacity .3s;pointer-events:none;
   white-space:nowrap}
 .toast.show{opacity:1}
 .toast.err{background:rgba(230,0,41,.92)}
-/* ΓöÇΓöÇ IMAGE UPLOAD ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ */
 .img-preview{width:100%;height:132px;border-radius:9px;background:rgba(255,255,255,.05);
   border:1px dashed rgba(255,255,255,.18);display:flex;align-items:center;
   justify-content:center;overflow:hidden;margin-bottom:8px;cursor:pointer;
@@ -135,7 +123,6 @@ tr.row-selected td{background:rgba(42,140,255,.08)}
 .progress-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;display:none;margin-top:6px}
 .progress-fill{height:100%;background:linear-gradient(90deg,var(--b),var(--bb));width:0%;transition:width .25s}
 
-/* ── MULTI-IMAGE GALLERY ────────────────────── */
 .images-gallery{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .gallery-item{position:relative;width:100px;height:100px;border-radius:10px;
   background:rgba(255,255,255,.05);border:2px dashed rgba(255,255,255,.15);
@@ -166,13 +153,11 @@ tr.row-selected td{background:rgba(42,140,255,.08)}
 .main-remove{opacity:1 !important}
 .additional-images{display:flex;gap:10px;flex-wrap:wrap}
 
-/* ── FORM LAYOUT ────────────────────── */
 .form-row{display:flex;gap:14px;margin-bottom:6px}
 .form-row .field{flex:1;min-width:0}
 .form-row.three-col .field{flex:1 1 30%}
 @media (max-width: 600px){ .form-row{flex-direction:column} }
 
-/* ── COLUMN FILTERS ─────────────────── */
 .filter-row th{padding:6px 8px !important;background:rgba(255,255,255,.03)}
 .filter-input{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
   border-radius:7px;color:var(--w);padding:6px 10px;font-family:inherit;font-size:.78rem;
@@ -181,20 +166,17 @@ tr.row-selected td{background:rgba(42,140,255,.08)}
 .filter-input::placeholder{color:rgba(255,255,255,.35)}
 select.filter-input option{background:var(--dk2);color:var(--w)}
 
-/* ── GENRE TAGS ─────────────────────── */
 .genre-tag{padding:5px 12px;border-radius:20px;font-size:.78rem;font-weight:600;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);
   color:var(--w);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:inherit}
 .genre-tag:hover{border-color:rgba(42,140,255,.5)}
 .genre-tag.active{background:rgba(42,140,255,.25);border-color:var(--bb);color:var(--bb)}
 
-/* ── PAGINATION ─────────────────────── */
 .pagination{display:flex;align-items:center;justify-content:center;gap:14px;
   padding:14px 0 4px;flex-wrap:wrap}
 .pagination .pg-info{font-size:.85rem;opacity:.75;min-width:80px;text-align:center}
 .pagination .btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* ── MOBILE RESPONSIVE ───────────────── */
 @media(max-width:600px){
   html,body{overflow-x:clip}
   .admin-nav{padding:11px 14px}

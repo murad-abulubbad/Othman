@@ -1,14 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  SALES MODULE  (admin)
-//  Loads orders for the figures and sums them up. Never writes to Firestore.
-//
-//  Order counts by status use the same all-time queries on every visit
-//  (5 reads), so they always match the orders section. Sales need the
-//  orders themselves, one read each: the last 30 days, or all of them once
-//  "الكل" is pressed. They are kept locally for 30 minutes and read again as
-//  soon as any of the counts moves.
-// ═══════════════════════════════════════════════════════════════════
-
 import { db } from '../firebase.js';
 import {
   collection, query, where, orderBy, limit, getDocs, getCountFromServer
@@ -20,10 +9,10 @@ export const MAX_ORDERS = 500;
 export const STATUSES   = ['جديد', 'مؤكد', 'منجز', 'ملغي'];
 const DAY_NAMES  = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
-let sales   = null;   // { ts, scope: '30'|'all', total, counts: {status: n}, capped, orders: [{ at, status, total, items }] }
+let sales   = null;
 let failed  = false;
 let busy    = false;
-let days    = 7;      // 0 = all time
+let days    = 7;
 
 function startOfDay(back = 0) {
   const d = new Date();
@@ -32,8 +21,6 @@ function startOfDay(back = 0) {
   return d;
 }
 
-// Keeps only what the charts need. Customer names, phones and addresses are
-// never copied into the browser's storage.
 function slim(id, o) {
   const items = (Array.isArray(o.items) ? o.items : []).map(i => ({
     name: String(i.name || ''), qty: Number(i.qty) || 1, price: Number(i.price) || 0, imageUrl: i.imageUrl || ''
@@ -42,7 +29,7 @@ function slim(id, o) {
     id,
     at: o.createdAt?.toMillis?.() ?? (Number(new Date(o.createdAt ?? NaN)) || 0),
     status: o.status || 'جديد',
-    total: o.itemsTotal ?? items.reduce((s, i) => s + i.price * i.qty, 0),   // delivery not included
+    total: o.itemsTotal ?? items.reduce((s, i) => s + i.price * i.qty, 0),
     items
   };
 }
@@ -73,7 +60,7 @@ export async function loadSales(force, onChange) {
     const snap = await getDocs(
       !all                ? query(orders, where('createdAt', '>=', startOfDay(29)), orderBy('createdAt', 'desc'), limit(MAX_ORDERS))
       : total > MAX_ORDERS ? query(orders, orderBy('createdAt', 'desc'), limit(MAX_ORDERS))
-      : query(orders, limit(MAX_ORDERS)));   // no ordering: also returns orders that have no date
+      : query(orders, limit(MAX_ORDERS)));
     sales = {
       ts: Date.now(), scope: all ? 'all' : '30', ...now,
       capped: snap.docs.length === MAX_ORDERS, orders: snap.docs.map(d => slim(d.id, d.data()))
@@ -87,14 +74,11 @@ export async function loadSales(force, onChange) {
     busy = false;
     onChange();
   }
-  // "الكل" was pressed while the 30 days were still loading
   if (!failed && days === 0 && sales.scope !== 'all') return loadSales(true, onChange);
 }
 
 export const getCounts = () => sales?.counts;
 
-// The orders section changed or deleted (to = null) one order: update the
-// figures here instead of reading every order again.
 export function orderChanged(id, from, to) {
   if (!sales) return;
   sales.counts[from]--;
@@ -105,7 +89,6 @@ export function orderChanged(id, from, to) {
   writeOrders(sales);
 }
 
-// Returns true when the chosen period needs orders that are not loaded yet.
 export function setDays(n) {
   days = n;
   return n === 0 && sales?.scope !== 'all';
@@ -113,7 +96,6 @@ export function setDays(n) {
 
 const shortDate = d => `${d.getDate()}/${d.getMonth() + 1}`;
 
-// One bar per day, or per month for all time (the last 12 months).
 function buckets(orders) {
   const list = [];
   if (days) {
@@ -147,9 +129,6 @@ export const salesState = () => ({ sales, failed, days,
   loadingAll: days === 0 && !!sales && sales.scope !== 'all' && !failed,
   period: days === 0 ? 'كل الفترات' : days > 10 ? `آخر ${days} يوم` : `آخر ${days} أيام` });
 
-// Orders store a product's name and picture, not its id or category. The
-// picture is unique to a product; the name is used only when one product has
-// it, because the same game is often sold for several consoles.
 export function productFinder(items) {
   const byImage = new Map(), byName = new Map();
   for (const it of items) {
@@ -160,8 +139,6 @@ export function productFinder(items) {
   return line => byImage.get(line.imageUrl) || byName.get(line.name) || null;
 }
 
-// Totals for the chosen period. `keep(line)` limits them to some products;
-// each order then counts only for the lines that are kept.
 export function summarize(find, keep = null) {
   const from = days ? startOfDay(days - 1).getTime() : -1;
   let kept = sales.orders.filter(o => o.at >= from && o.status !== 'ملغي');

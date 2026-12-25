@@ -1,9 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
-   SECTIONS — section nav cards, news ticker, footer, page transition,
-   page-back button, laser divider, coming-soon block
-   ═══════════════════════════════════════════════════════════════════ */
-
-/* ── Section nav cards (homepage grid of category icons) ───────── */
 .sections-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
@@ -71,7 +65,6 @@ img.section-nav-icon {
   margin-bottom: 5px;
 }
 
-/* ── Coming-soon placeholder (empty categories) ────────────────── */
 .coming-soon-block {
   max-width: 700px; margin: 0 auto; text-align: center;
   padding: 60px 30px; border-radius: 16px;
@@ -83,7 +76,6 @@ img.section-nav-icon {
 .coming-soon-block p { color: rgba(255,255,255,0.6); line-height: 1.7; margin-bottom: 20px; }
 .coming-soon-block .countdown { font-family: 'Orbitron', monospace; color: var(--red-bright); letter-spacing: 4px; font-size: 0.75rem; }
 
-/* ── Laser divider (decorative line) ───────────────────────────── */
 .laser-divider {
   height: 2px; margin: 40px 0;
   background: linear-gradient(90deg, transparent, var(--red), var(--blue-bright), var(--red), transparent);
@@ -91,7 +83,6 @@ img.section-nav-icon {
 }
 @keyframes laserPulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; box-shadow: 0 0 15px var(--red); } }
 
-/* ── Featured news ticker (just below hero) ───────────────────── */
 .ticker-heading {
   text-align: right; color: #ff2d55;
   font-size: 1rem; font-weight: 800; letter-spacing: 2px;
@@ -100,7 +91,6 @@ img.section-nav-icon {
   text-shadow: 0 0 10px rgba(255,45,85,0.9), 0 0 25px rgba(255,45,85,0.6);
 }
 .news-ticker-wrap {
-  /* Hidden by default \u2014 firestore.js adds .is-populated once items render. */
   display: none;
   align-items: center;
   direction: ltr;
@@ -146,7 +136,6 @@ img.section-nav-icon {
 .ticker-item-price { display: none; }
 .ticker-item-badge { display: none; }
 
-/* ── FOOTER ────────────────────────────────────────────────────── */
 footer {
   background: #000;
   border-top: 1px solid rgba(204,0,0,0.2);
@@ -191,7 +180,6 @@ footer {
 .footer-social-icons .social-icon.map { background: linear-gradient(135deg, #ea4335, #c5221f); border-color: rgba(234,67,53,0.5); }
 .footer-copy { font-size: 0.78rem; color: rgba(255,255,255,0.25); }
 
-/* ── PAGE-AS-PAGE MODE ─────────────────────────────────────────── */
 body:not(.in-page-mode) section:not(#home):not(#sections) { display: none; }
 body:not(.in-page-mode) #dynamic-sections { display: none; height: 0; overflow: hidden; }
 body:not(.in-page-mode) #dynamic-sections .dynamic-category-section {
@@ -199,8 +187,6 @@ body:not(.in-page-mode) #dynamic-sections .dynamic-category-section {
   contain-intrinsic-size: 0;
 }
 body:not(.in-page-mode) #back-home-wrap { display: none; }
-/* Ticker shows on the home page only. Inner-page mode hides both the
-   heading and the strip. Higher specificity than .is-populated so CSS wins. */
 .news-ticker-wrap.is-populated { display: flex; }
 
 body.in-page-mode #home,
@@ -221,13 +207,11 @@ body.in-page-mode section.page-active {
   padding-bottom: 100px;
   animation: pageEnter 0.28s ease-out both;
 }
-/* Single-property animation \u2014 cheap to composite (opacity only, no transform) */
 @keyframes pageEnter {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
 
-/* ── Page back button ──────────────────────────────────────────── */
 .page-back-btn {
   position: fixed; top: 84px; left: 24px;
   z-index: 9990;
@@ -259,15 +243,6 @@ body.in-page-mode .page-back-btn {
 }
 body.in-page-mode .page-back-btn.bottom { display: inline-flex; }
 
-/* ── PAGE TRANSITION OVERLAY (3 vertical color bars) ─────────────
-   Heavily simplified for snappy perf:
-   • single-color flat backgrounds (was 3-stop gradients)
-   • no inset box-shadow (was 90px blurred shadow per bar)
-   • no ::before gradient overlay (was extra layer per bar)
-   • no mix-blend-mode on logos (compositor-expensive)
-   • no drop-shadow filter on logos (paint-expensive)
-   • transition shortened 0.6s → 0.32s + tighter stagger
-   These match the JS timings in router.js. */
 #page-transition {
   position: fixed; inset: 0; z-index: 99997;
   pointer-events: none;
@@ -334,7 +309,6 @@ body.in-page-mode .page-back-btn.bottom { display: inline-flex; }
   color: var(--trans-title-color, #D6002A);
   letter-spacing: 5px;
   text-align: center;
-  /* single text-shadow instead of triple-layer glow — same legibility, much cheaper to paint */
   text-shadow: 0 0 12px var(--trans-title-color, #D6002A);
   transition: color 0.2s;
 }

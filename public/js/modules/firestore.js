@@ -1,15 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  FIRESTORE LOADER MODULE
-//  Subscribes to Categories + Items collections and renders the page.
-//
-//  IMPORTANT: This module READS Firestore data only — never writes.
-//  Field names are exactly those used by the admin panel:
-//    Categories: name, platform, color, imageUrl, order, createdAt
-//    Items:      name, imageUrl, images[], platform, categoryID,
-//                originalPrice, discountPrice, genre, condition,
-//                videoTrailerUrl, description, quantity, featured, createdAt
-// ═══════════════════════════════════════════════════════════════════
-
 import { db, collection, query, orderBy, getDocs, onSnapshot } from '../../firebase.js';
 import { catItems, catPageTitles } from './state.js';
 import { renderGameGrid } from './products.js';
@@ -18,9 +6,7 @@ import { applyPendingDeepLink } from './router.js';
 import { initTickerVisibility } from './effects.js';
 
 const CACHE_KEY = 'ofg_data_cache';
-const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
-
-// ── Cache helpers ──────────────────────────────────────────────────
+const CACHE_TTL = 5 * 60 * 1000;
 
 function getCachedData() {
   try {
@@ -35,20 +21,16 @@ function getCachedData() {
 function setCachedData(categories, items) {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), categories, items }));
-  } catch { /* localStorage full or denied — ignore */ }
+  } catch {}
 }
 
-// Admin panel can call this to bust the cache after writes.
 window.bustFirestoreCache = function () {
   try { localStorage.removeItem(CACHE_KEY); } catch {}
 };
 
-// ── Slug helper ─────────────────────────────────────────────────────
 function toSlug(name) {
   return (name || '').trim().replace(/\s+/g, '-').replace(/[^\u0600-\u06FF\w-]/g, '');
 }
-
-// ── State ───────────────────────────────────────────────────────────
 
 let _categories = [];
 let _items = [];
@@ -64,10 +46,7 @@ function tryRender() {
   renderAll(_categories, _items);
 }
 
-// ── Public entry ────────────────────────────────────────────────────
-
 export function startFirestoreLoader() {
-  // Paint from cache for instant first frame.
   const cached = getCachedData();
   if (cached && !_rendered) {
     _categories = cached.categories;
@@ -80,7 +59,6 @@ export function startFirestoreLoader() {
   if (_unsubCats) { _unsubCats(); _unsubCats = null; }
   if (_unsubItems) { _unsubItems(); _unsubItems = null; }
 
-  // Realtime listener — Categories.
   _unsubCats = onSnapshot(
     query(collection(db, 'Categories'), orderBy('order', 'asc')),
     (snap) => {
@@ -89,7 +67,6 @@ export function startFirestoreLoader() {
       tryRender();
     },
     () => {
-      // Fallback if listener fails (e.g. offline).
       getDocs(collection(db, 'Categories')).then(snap => {
         _categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         _catsReady = true;
@@ -98,7 +75,6 @@ export function startFirestoreLoader() {
     }
   );
 
-  // Realtime listener — Items.
   _unsubItems = onSnapshot(
     collection(db, 'Items'),
     (snap) => {
@@ -118,8 +94,6 @@ export function startFirestoreLoader() {
   attachDropdownCloseHandler();
 }
 
-// ── SVG/Icon helpers ───────────────────────────────────────────────
-
 const PLACEHOLDER_NAV_ICON = `<span class='section-nav-icon'><svg width='28' height='28' viewBox='0 0 24 24' fill='currentColor'><path d='M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 12 15.5 12s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z'/></svg></span>`;
 
 const SIDEBAR_FALLBACK_ICON = `<svg width='24' height='24' viewBox='0 0 24 24' fill='rgba(255,255,255,0.5)'><path d='M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 12 15.5 12s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z'/></svg>`;
@@ -133,8 +107,6 @@ const COMING_SOON_HTML = (catName) => `
     <p>سيتم إضافة المنتجات لهذا القسم قريباً، تابعنا على السوشيال ميديا لتصلك آخر التحديثات.</p>
     <div class="countdown">COMING SOON</div>
   </div>`;
-
-// ── Item formatting ─────────────────────────────────────────────────
 
 const MAX_PRICE = 10000;
 
@@ -154,7 +126,6 @@ function formatItem(item) {
     priceLabel = 'حسب الطلب';
   }
 
-  // Support both old (imageUrl) and new (images[]) shapes — backward compatible.
   let mainImage = item.imageUrl;
   let imagesArray = [];
   if (item.images && Array.isArray(item.images) && item.images.length > 0) {
@@ -180,8 +151,6 @@ function formatItem(item) {
     quantity: item.quantity !== undefined ? Number(item.quantity) : null
   };
 }
-
-// ── Render the entire page from categories + items ─────────────────
 
 function renderAll(categories, items) {
   _rendered = true;
@@ -212,21 +181,16 @@ function renderAll(categories, items) {
     populateTicker(items, categoriesById);
     populateCatSidebar(categories, categoryCounts);
 
-    // Apply any deep-link the user landed on.
     applyPendingDeepLink();
 
   } catch (error) {
-    // Surface a friendly error if anything breaks.
     const sectionsGrid = document.getElementById('sections-grid');
     if (sectionsGrid) {
       sectionsGrid.innerHTML = '<div style="color: #ff6b6b; text-align: center; padding: 20px;">فشل تحميل البيانات. يرجى تحديث الصفحة.</div>';
     }
-    // Log to console for debugging but never throw.
     console.error('[firestore] renderAll failed:', error);
   }
 }
-
-// ── Section nav cards (homepage) ───────────────────────────────────
 
 function renderSectionCards(categories) {
   const sectionsGrid = document.getElementById('sections-grid');
@@ -256,8 +220,6 @@ function renderSectionCards(categories) {
   });
 }
 
-// ── Dynamic per-category sections ───────────────────────────────────
-
 function renderDynamicSections(categories, items, itemsByCategory) {
   const dynamicSections = document.getElementById('dynamic-sections');
   if (!dynamicSections) return;
@@ -278,7 +240,6 @@ function renderDynamicSections(categories, items, itemsByCategory) {
       </section>`;
   }).join('');
 
-  // Render items per category + wire filter setup.
   categories.forEach(cat => {
     const categoryItems = items.filter(item => item.categoryID === cat.id);
     if (categoryItems.length === 0) return;
@@ -286,7 +247,6 @@ function renderDynamicSections(categories, items, itemsByCategory) {
     const formattedItems = categoryItems.map(formatItem);
     renderGameGrid(`grid-cat-${cat.id}`, formattedItems, cat.name, cat.color);
 
-    // Reveal newly-rendered cards.
     requestAnimationFrame(() => {
       document.querySelectorAll(`#grid-cat-${cat.id} .image-card`).forEach((el, i) => {
         el.style.transitionDelay = ((i % 6) * 0.08) + 's';
@@ -295,15 +255,11 @@ function renderDynamicSections(categories, items, itemsByCategory) {
     });
 
     catItems[cat.id] = formattedItems;
-    // Wire filter listeners on next tick to keep the main paint fast.
     setTimeout(() => setupCategoryFilter(cat.id, cat.name, formattedItems, cat.color), 0);
 
-    // Map for router titles.
     catPageTitles[cat.slug] = cat.name;
   });
 }
-
-// ── Featured ticker ─────────────────────────────────────────────────
 
 function populateTicker(items, categoriesById) {
   const tickerWrap = document.getElementById('news-ticker-wrap');
@@ -324,22 +280,14 @@ function populateTicker(items, categoriesById) {
   };
   const itemsHtml = featuredItems.map(buildItem).join('');
 
-  // Ensure the loop fills the viewport seamlessly.
   const minCopies = Math.max(10, Math.ceil(20 / featuredItems.length));
   const copies = minCopies % 2 === 0 ? minCopies : minCopies + 1;
   tickerTrack.innerHTML = itemsHtml.repeat(copies);
-  // Use a class instead of inline style so CSS can still hide the ticker
-  // on inner pages (body.in-page-mode). Inline style.display always wins
-  // over CSS rules \u2014 that's why the ticker was leaking onto category pages.
   if (tickerWrap) tickerWrap.classList.add('is-populated');
   tickerTrack.style.animationDuration = Math.max(20, featuredItems.length * 7) + 's';
 
-  // Pause the ticker animation when it scrolls off-screen — saves the
-  // compositor a continuous layer update on mobile.
   initTickerVisibility();
 }
-
-// ── Categories sidebar ──────────────────────────────────────────────
 
 function populateCatSidebar(categories, categoryCounts) {
   const list = document.getElementById('cat-sidebar-list');

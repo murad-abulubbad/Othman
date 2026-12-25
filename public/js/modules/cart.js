@@ -1,16 +1,8 @@
-// ═══════════════════════════════════════════════════════════════════
-//  CART MODULE
-//  Cart CRUD, sidebar UI, WhatsApp checkout.
-//  UTF-8 ENCODING - v2
-// ═══════════════════════════════════════════════════════════════════
-
 import { cart, saveCart, PAGE_TITLES } from './state.js';
 import { decodeOnclick, isSoldOut } from './utils.js';
 import { showCartToast, showToast } from './toast.js';
 import { db } from '../../firebase.js';
 import { collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-
-// ── Helpers ─────────────────────────────────────────────────────────
 
 function getCurrentCartSection() {
   const activeSection = document.querySelector('section.page-active');
@@ -20,8 +12,6 @@ function getCurrentCartSection() {
   if (pageId && window._catPageTitles?.[pageId]) return window._catPageTitles[pageId];
   return 'الرئيسية';
 }
-
-// ── Mutations ───────────────────────────────────────────────────────
 
 export function addToCart(arg1, price, icon) {
   const item = (typeof arg1 === 'object' && arg1 !== null)
@@ -83,7 +73,6 @@ export function decreaseQty(index) {
   updateCartUI();
 }
 
-// ── Bridge for buttons rendered via inline onclick ───────────────
 export function addGameToCartFromEncoded(encodedItem, button) {
   const item = decodeOnclick(encodedItem);
   if (!item) return;
@@ -94,8 +83,6 @@ export function addGameToCartFromEncoded(encodedItem, button) {
   }
 }
 
-// ── Sidebar visibility ──────────────────────────────────────────────
-
 export function openCart() {
   document.getElementById('cart-sidebar')?.classList.add('open');
   document.getElementById('cart-overlay')?.classList.add('active');
@@ -105,8 +92,6 @@ export function closeCart() {
   document.getElementById('cart-sidebar')?.classList.remove('open');
   document.getElementById('cart-overlay')?.classList.remove('active');
 }
-
-// ── Render ─────────────────────────────────────────────────────────
 
 const EMPTY_CART_HTML = `
   <div class="cart-empty">
@@ -173,8 +158,6 @@ export function updateCartUI() {
   footer.style.display = 'block';
 }
 
-
-// ── Order Modal (Firestore) ─────────────────────────────────────────
 
 export function openOrderModal() {
   if (!cart.length) { showToast('السلة فارغة', '🛒'); return; }

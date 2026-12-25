@@ -1,13 +1,6 @@
-// ═══════════════════════════════════════════════════════════════════
-//  CHARTS MODULE  (admin)
-//  The drawing pieces shared by the overview and the category analysis.
-//  Everything returns HTML; text passed in must already be escaped.
-// ═══════════════════════════════════════════════════════════════════
-
 export const num   = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
 export const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
-// A round number at or above the largest bar: 1, 2, 4, 5 or 10 × a power of ten.
 function niceMax(v) {
   if (v <= 0) return 4;
   const p = 10 ** Math.floor(Math.log10(v));
@@ -30,7 +23,6 @@ export function chart(list, unit) {
     </table></div></details>`;
 }
 
-// Horizontal bars share one component. `rows`: { html, value, show?, href?, tip? }
 export function bars(rows) {
   const max = Math.max(1, ...rows.map(r => r.value));
   return `<div class="bars">${rows.map((r, i) => {
@@ -46,8 +38,6 @@ export const tile = (label, value, { unit = '', href = '', note = '', cls = '' }
     <strong><em data-count="${value}">${money(value)}</em>${unit ? ` <small>${unit}</small>` : ''}</strong>${note ? `<small>${note}</small>` : ''}</${tag}>`;
 };
 
-// A few products in a row each: picture, name, note, one number.
-// `rows`: { it?, name, imageUrl, note?, value }
 export function productList(rows, esc) {
   return `<div class="top">${rows.map(r => {
     const inner = `<img src="${esc(r.imageUrl || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
@@ -56,7 +46,6 @@ export function productList(rows, esc) {
   }).join('')}</div>`;
 }
 
-// Entrance: numbers count up. Skipped for people who ask for less motion.
 export function countUp(root) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const els = [...root.querySelectorAll('[data-count]')].map(el => ({ el, to: Number(el.dataset.count), text: el.textContent }));

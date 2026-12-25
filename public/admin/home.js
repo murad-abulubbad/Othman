@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  HOME MODULE  (admin)
-//  The opening screen: quick add, sales, stock, and every category compared.
-// ═══════════════════════════════════════════════════════════════════
-
 import { num, money, tile, bars, chart, productList, countUp } from './charts.js';
 import { STATUSES, MAX_ORDERS, salesState, summarize, productFinder } from './sales.js';
 import { categoryTable } from './stats.js';
@@ -66,7 +61,6 @@ function stockHtml({ icon, items, isSoldOut, isUncategorized, finalPrice }) {
     ${none ? `<a class="box note" href="#none">${icon('alert')}<p>منتجات بدون تصنيف: <b>${num(none)}</b>. لا تظهر للزبائن داخل أي قسم.</p><span>عرضها</span></a>` : ''}`;
 }
 
-// Categories the team adds to most: last used first, then the biggest.
 function quickAdd({ esc, thumb, icon, categories, items, recent }) {
   const size = new Map();
   items.forEach(it => size.set(it.categoryID, (size.get(it.categoryID) || 0) + 1));

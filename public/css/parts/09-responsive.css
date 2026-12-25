@@ -1,41 +1,17 @@
-/* ═══════════════════════════════════════════════════════════════════
-   RESPONSIVE + MOBILE PERFORMANCE
-   ═══════════════════════════════════════════════════════════════════
-
-   PERFORMANCE STRATEGY (mobile ≤ 768px and touch devices):
-
-   1. Kill all `text-shadow` — multi-layer text-shadows are the biggest
-      paint cost on mobile Chrome. We lose some glow; we gain ~5ms per
-      paint cycle.
-   2. Reduce `box-shadow` to single sharp shadows or none. Blurred box
-      shadows force the compositor to repaint large regions.
-   3. Cap body background to a flat gradient (1 layer, not 4).
-   4. Stop infinite animations (ticker, bg-symbols, logo orbits, glow
-      pulses). Each running animation is a continuous composite layer.
-   5. Hover transforms removed — they're meaningless on touch and
-      cost a layout/paint when the touch state lingers.
-   6. `content-visibility: auto` already applied to sections in base.
-      We extend it here to favorite/cart items too.
-   ═══════════════════════════════════════════════════════════════════ */
-
-/* ── ≤ 768px — main mobile breakpoint ─────────────────────────── */
 @media (max-width: 768px) {
 
-  /* ─────────── BODY + PAGE ─────────── */
-  html { scroll-behavior: auto; }                /* smooth scroll is JS-driven on mobile */
+  html { scroll-behavior: auto; }
   body {
-    /* Flat background — 1 paint layer instead of 4 stacked radials */
     background: linear-gradient(135deg, #0c1245 0%, #1a0d3a 55%, #3a0d18 100%);
     background-attachment: scroll;
   }
 
-  /* ─────────── NAV ─────────── */
   nav { padding: 0 12px; height: 58px; }
   nav.shrunk { height: 50px; }
   .nav-logo-wrap {
     width: 36px; height: 36px;
-    box-shadow: none;                            /* drop the glow ring */
-    animation: none;                             /* drop glowPulse */
+    box-shadow: none;
+    animation: none;
   }
   .nav-logo-img { width: 36px; height: 36px; }
   .nav-brand { font-size: 0.7rem; text-shadow: none; }
@@ -44,16 +20,14 @@
   .nav-cart-btn { box-shadow: none; }
   .cart-badge { box-shadow: none; }
 
-  /* ─────────── SECTIONS ─────────── */
   section { padding: 60px 20px; }
   .dynamic-category-section {
     margin-bottom: 40px;
-    contain-intrinsic-size: 1px 600px;           /* tighter estimate for narrow viewport */
+    contain-intrinsic-size: 1px 600px;
   }
-  .section-title { text-shadow: none; }          /* keep readability without glow */
+  .section-title { text-shadow: none; }
   .section-line { box-shadow: none; }
 
-  /* ─────────── DECORATIVE LAYERS — OFF ─────────── */
   #particle-canvas,
   .console-collage,
   .energy-ring,
@@ -62,14 +36,10 @@
   .scanlines,
   .hero-logo-orbit { display: none; }
 
-  /* bg-symbols pruned aggressively via JS (already done in effects.js),
-     and the floating animation is killed here so any remaining ones
-     don't repaint. */
   .bg-symbol {
     opacity: 0.45;
   }
 
-  /* ─────────── HERO ─────────── */
   #home {
     justify-content: flex-start;
     padding: 75px 14px 30px;
@@ -79,8 +49,8 @@
     width: clamp(90px, 28vw, 120px);
     height: clamp(90px, 28vw, 120px);
     margin-bottom: 14px;
-    animation: none;                             /* drop logoMega */
-    box-shadow: 0 0 24px rgba(255,45,85,0.4);    /* single static shadow */
+    animation: none;
+    box-shadow: 0 0 24px rgba(255,45,85,0.4);
   }
   #home .hero-badge { font-size: 0.54rem; letter-spacing: 3px; padding: 6px 14px; margin-bottom: 18px; max-width: 94vw; }
   #home .hero-sub { font-size: 1rem; line-height: 1.75; margin-bottom: 22px; }
@@ -122,42 +92,31 @@
   #home .hero-social-icons { gap: 10px; margin-top: 20px; }
   .hero-social-icons .social-icon { width: 40px; height: 40px; }
 
-  /* ─────────── LOADER ─────────── */
-  .loader-orbit { display: none; }               /* drop 3 spinning orbits */
+  .loader-orbit { display: none; }
   .loader-logo-img { animation: none; box-shadow: 0 0 30px rgba(255,45,85,0.4); }
   .loader-bar { box-shadow: none; }
 
-  /* ─────────── STATS ─────────── */
   .stats-grid { gap: 30px; }
   .stat-number {
     animation: none;
-    text-shadow: none;                           /* drop expensive glow */
+    text-shadow: none;
   }
 
-  /* ─────────── FOOTER ─────────── */
   .footer-logo img { box-shadow: 0 0 12px rgba(214,0,42,0.4); }
   .footer-logo-text span { text-shadow: none; }
   .footer-sub { color: rgba(204,0,0,0.6); }
   .footer-social-icons { gap: 10px; }
   .footer-social-icons .social-icon { width: 40px; height: 40px; }
 
-  /* ─────────── TICKER ─────────── */
-  /* The ticker animation runs forever on desktop. On mobile, JS pauses
-     it when it scrolls off-screen (see effects.js → tickerVisibility).
-     We also slow it down so motion sickness / battery is lower. */
   .news-ticker-wrap { height: 84px; }
   .news-ticker-track { animation-duration: 60s; }
   .ticker-item img { width: 52px; height: 52px; }
   .ticker-item-name { font-size: 0.72rem; max-width: 180px; }
   .ticker-heading { font-size: 0.85rem; text-shadow: none; padding: 6px 12px 2px; }
 
-  /* ─────────── PAGE TRANSITION ─────────── */
   #page-transition .trans-bar-logo { width: clamp(100px, 30vw, 220px); }
   #page-transition .trans-logo { letter-spacing: 3px; text-shadow: none; }
 
-  /* ─────────── CARDS ─────────── */
-  /* All hover transforms are useless on touch and add repaint cost.
-     We override here AND in the @media (pointer: coarse) block. */
   .image-card,
   .section-nav-card { transition: opacity 0.3s; }
   .image-card { transform: none; }
@@ -176,22 +135,17 @@
     background: linear-gradient(135deg, rgba(204,0,0,0.1), rgba(5,5,16,0.85));
   }
   .section-nav-card:hover .section-nav-icon { transform: none; }
-  .section-nav-card::before { display: none; }   /* drop radial-gradient pseudo */
+  .section-nav-card::before { display: none; }
 
-  /* Price box — drop inset shadow which is paint-heavy */
   .image-card-price { box-shadow: none; }
-  .price-new { text-shadow: 0 0 6px rgba(57, 255, 20, 0.55); } /* single layer */
+  .price-new { text-shadow: 0 0 6px rgba(57, 255, 20, 0.55); }
   .price-old { text-decoration-thickness: 2px; }
 
-  /* Action buttons */
   .image-card-add, .image-card-trailer { box-shadow: none; }
   .image-card-platform { box-shadow: none; }
   .product-condition-badge { box-shadow: none; }
   .out-of-stock-badge { box-shadow: none; }
 
-  /* Favorite button click pulse OK to keep (one-shot) */
-
-  /* ─────────── FILTER BAR ─────────── */
   .cat-filter-bar { margin: 0 10px 16px; }
   .cat-filter-row {
     border-radius: 16px;
@@ -244,14 +198,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* ─────────── GAME DETAIL MODAL ─────────── */
   .game-detail-box {
     grid-template-columns: 1fr;
     max-height: 92vh;
     overflow-y: auto;
     overflow-x: hidden;
     width: min(480px, 96vw);
-    box-shadow: 0 0 30px rgba(0,0,0,0.6);         /* single shadow, no glow */
+    box-shadow: 0 0 30px rgba(0,0,0,0.6);
   }
   .game-detail-cover { min-height: 0; max-height: 280px; height: auto; }
   .game-detail-cover img { object-fit: contain; width: 100%; max-height: 280px; padding: 8px; }
@@ -260,22 +213,19 @@
   .game-detail-platform { box-shadow: none; }
   .game-detail-condition { box-shadow: none; }
   .game-detail-price { box-shadow: none; }
-  .game-detail-cover-icon { filter: none; }       /* drop drop-shadow */
+  .game-detail-cover-icon { filter: none; }
 
-  /* ─────────── TRAILER MODAL ─────────── */
   .trailer-box { box-shadow: 0 0 30px rgba(0,0,0,0.6); }
 
-  /* ─────────── CART / FAVORITES SIDEBARS ─────────── */
   #cart-sidebar { box-shadow: none; }
   .favorite-sidebar { box-shadow: none; }
   .favorite-toggle-btn {
     box-shadow: 0 4px 12px rgba(255,45,85,0.4);
   }
   .favorite-toggle-btn:hover { transform: translateY(-50%); box-shadow: 0 4px 12px rgba(255,45,85,0.4); }
-  .cart-total-price { text-shadow: none; }       /* drop expensive glow */
+  .cart-total-price { text-shadow: none; }
 }
 
-/* ── ≤ 480px — small phones ───────────────────────────────────── */
 @media (max-width: 480px) {
   section { padding: 20px 12px; }
   .dynamic-category-section {
@@ -288,7 +238,6 @@
   .stats-grid { gap: 20px; }
   .stat-number { font-size: 1.5rem; }
 
-  /* Denser card grid */
   .image-grid { gap: 10px; }
   .image-card {
     border-radius: 10px;
@@ -297,7 +246,6 @@
   .sections-grid { gap: 12px; grid-template-columns: repeat(2, 1fr); }
   .section-nav-card { padding: 18px 10px; }
 
-  /* Cart items compressed */
   .cart-item { padding: 8px 10px; gap: 10px; flex-direction: row; align-items: center; }
   .cart-item-img { width: 50px; height: 50px; min-width: 50px; flex-shrink: 0; }
   .cart-item-info { flex: 1; min-width: 0; }
@@ -307,14 +255,12 @@
   .cart-qty-btn { width: 22px; height: 22px; font-size: 0.85rem; }
   .cart-qty-num { font-size: 0.8rem; min-width: 16px; }
 
-  /* Favorite items compressed */
   .favorite-item { padding: 8px 10px; gap: 10px; }
   .favorite-item-img { width: 50px; height: 50px; min-width: 50px; flex-shrink: 0; }
   .favorite-item-name { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .favorite-item-price { font-size: 0.8rem; }
   .favorite-item-remove { width: 26px; height: 26px; font-size: 0.85rem; }
 
-  /* Game detail gallery on small phones */
   .game-detail-cover { max-height: 220px; height: auto; }
   .game-detail-cover img { max-height: 220px; padding: 6px; }
   .game-detail-cover.has-gallery {
@@ -331,13 +277,11 @@
     font-size: 0.85rem;
   }
 
-  /* Price box compact */
   .image-card-price { padding: 8px 10px; border-radius: 10px; }
   .image-card-price.image-card-price-text .price-old { font-size: 0.95rem; }
   .image-card-price.image-card-price-text .price-new { font-size: 1.15rem; }
 }
 
-/* ── ≤ 430px — tiny phones ─────────────────────────────────────── */
 @media (max-width: 430px) {
   nav { height: 54px; }
   .nav-logo-wrap { width: 32px; height: 32px; }
@@ -350,13 +294,8 @@
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   TOUCH-DEVICE OVERRIDES — applies to ALL touch devices regardless of
-   viewport size (covers tablets in landscape, large phones, etc.)
-   ═══════════════════════════════════════════════════════════════════ */
 @media (pointer: coarse) {
 
-  /* Kill ALL hover transforms — meaningless on touch */
   .image-card:hover,
   .section-nav-card:hover,
   .nav-cart-btn:hover,
@@ -370,7 +309,6 @@
     transform: none;
   }
 
-  /* Make tap targets respond instantly (no 300ms delay) */
   a, button,
   .cart-checkout-btn, .nav-cart-btn,
   .add-btn, .image-card-add, .image-card-trailer,
@@ -384,7 +322,6 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* Native momentum scrolling for sidebars */
   .cart-items,
   .favorite-sidebar-content,
   .cat-sidebar {
@@ -393,9 +330,6 @@
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   REDUCED MOTION — respect user preference
-   ═══════════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

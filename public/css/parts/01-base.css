@@ -1,7 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
-   BASE — variables, reset, body, html, fonts, loader
-   ═══════════════════════════════════════════════════════════════════ */
-
 :root {
   --red:         #E60029;
   --red-bright:  #FF2D55;
@@ -17,7 +13,6 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── COPY / SELECT PROTECTION ─────────────────────────────────── */
 body {
   -webkit-user-select: none;
   -moz-user-select: none;
@@ -40,7 +35,7 @@ body {
     radial-gradient(ellipse 100% 80% at 100% 100%, rgba(255, 25, 60, 0.78), transparent 58%),
     radial-gradient(ellipse 60% 80% at 50% 50%, rgba(120, 30, 110, 0.45), transparent 70%),
     linear-gradient(135deg, #0c1245 0%, #1a0d3a 50%, #3a0d18 100%);
-  background-attachment: scroll;        /* fixed is broken on many browsers + slow */
+  background-attachment: scroll;
   background-size: cover;
   background-repeat: no-repeat;
   min-height: 100vh;
@@ -49,13 +44,10 @@ body {
   overflow-x: hidden;
 }
 
-/* Section "veil" — dark wash for readability over the colorful body bg.
-   No backdrop-filter (GPU-heavy on mobile; we get the same look with solid color). */
 section { background: transparent; position: relative; z-index: 2; padding: 80px 40px; }
 section:not(#home) { background: rgba(6, 8, 28, 0.85); }
 section#home { background: transparent; }
 
-/* Page transitions reveal cards via .visible class */
 .section-title {
   font-family: 'Orbitron', monospace;
   font-size: clamp(1.8rem, 4vw, 2.8rem);
@@ -76,19 +68,13 @@ section#home { background: transparent; }
 }
 .section-line.visible { width: 200px; }
 
-/* `content-visibility: auto` lets the browser skip layout + paint for
-   sections that are off-screen. Huge scroll-perf win on long pages.
-   `contain-intrinsic-size` reserves space so scroll position doesn't jump
-   while off-screen sections are still being rasterised. */
 .dynamic-category-section {
   margin-bottom: 100px;
 }
 
-/* ── Fade-up reusable keyframe ─────────────────────────────────── */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* ── LOADER ────────────────────────────────────────────────────── */
 #loader {
   position: fixed; inset: 0;
   background:
@@ -153,10 +139,8 @@ section#home { background: transparent; }
 }
 @keyframes blink { 50% { opacity: 0.45; } }
 
-/* ── PARTICLES CANVAS (decorative — disabled on mobile in responsive) ─ */
 #particle-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.4; }
 
-/* ── BG SYMBOLS (floating PS shapes) ───────────────────────────── */
 .bg-symbols { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .bg-symbol {
   position: absolute;
@@ -179,7 +163,6 @@ section#home { background: transparent; }
   100% { transform: translate(calc(var(--xOff,0px) + var(--xDrift,40px)), -130vh) rotate(360deg) scale(1.05); opacity: 0; }
 }
 
-/* ── TOAST ─────────────────────────────────────────────────────── */
 #toast {
   position: fixed; bottom: 20px; right: 20px;
   background: #1a1a2e;
@@ -194,7 +177,6 @@ section#home { background: transparent; }
 #toast.show { opacity: 1; transform: translateX(0); pointer-events: auto; }
 #toast .toast-icon { font-size: 1.4rem; }
 
-/* ── BUTTONS (base) ────────────────────────────────────────────── */
 .btn-red, .btn-blue, .add-btn,
 .image-card-add, .image-card-trailer,
 .cart-checkout-btn, .nav-cart-btn {
@@ -230,7 +212,6 @@ section#home { background: transparent; }
 .add-btn:hover { box-shadow: var(--glow-red); transform: translateY(-1px); }
 .add-btn.added { background: linear-gradient(135deg, #005500, #008800); }
 
-/* Click ripple element (created by JS) */
 .ripple {
   position: absolute; border-radius: 50%;
   transform: scale(0);

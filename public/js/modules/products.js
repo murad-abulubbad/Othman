@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  PRODUCTS MODULE
-//  Renders the image-card grid and the game-detail modal.
-// ═══════════════════════════════════════════════════════════════════
-
 import { itemImagesMap, detailGallery } from './state.js';
 import { escapeHtml, parsePriceValue, encodeOnclick, buildImageKey, isSoldOut } from './utils.js';
 import { getFavoriteLookup } from './favorites.js';
@@ -14,8 +9,6 @@ const PLAY_BIG_SVG = `<svg width='14' height='14' viewBox='0 0 24 24' fill='curr
 const CART_BIG_SVG = `<svg width='14' height='14' viewBox='0 0 24 24' fill='currentColor'><path d='M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-14.5-14h-2V2H0v2h1.5l2.7 5.59L3.25 12c-.16.28-.25.61-.25.96C3 14.1 3.9 15 5 15h14v-2H5.42c-.14 0-.25-.11-.25-.25l.03-.12L6.1 11H19c.75 0 1.41-.41 1.75-1.03L23.7 4H4.21l-.71-2H2.5z'/></svg>`;
 
 const NO_IMAGE_FALLBACK = "this.style.objectFit='cover';this.src='images/logo.jpg'";
-
-// ── Grid rendering ──────────────────────────────────────────────────
 
 export function renderGameGrid(targetId, games, platform, color) {
   const grid = document.getElementById(targetId);
@@ -34,7 +27,6 @@ export function renderGameGrid(targetId, games, platform, color) {
     const conditionClass = condition === 'جديد' ? ' is-new' : '';
     const isOutOfStock = isSoldOut(g);
 
-    // Store images in the global map (avoids encoding multi-image arrays in onclick).
     const itemKey = buildImageKey(g.name, g.img);
     const imagesArray = g.images || [g.img];
     itemImagesMap[itemKey] = imagesArray;
@@ -115,7 +107,6 @@ export function renderGameGrid(targetId, games, platform, color) {
     </div>`;
   }).join('');
 
-  // Reveal cards (lightweight — relies on CSS transitions).
   requestAnimationFrame(() => {
     grid.querySelectorAll('.image-card').forEach((el, i) => {
       el.style.transitionDelay = ((i % 6) * 0.05) + 's';
@@ -123,8 +114,6 @@ export function renderGameGrid(targetId, games, platform, color) {
     });
   });
 }
-
-// ── Detail-modal gallery ───────────────────────────────────────────
 
 export function showDetailImage(index) {
   if (!detailGallery.images.length) return;
@@ -153,13 +142,10 @@ function updateGalleryNavButtons() {
   const prevBtn = document.querySelector('.gallery-nav.prev');
   const nextBtn = document.querySelector('.gallery-nav.next');
   if (prevBtn && nextBtn) {
-    // Always enable both buttons since we're cycling through images
     prevBtn.disabled = false;
     nextBtn.disabled = false;
   }
 }
-
-// ── Open / close detail modal ──────────────────────────────────────
 
 export function openGameDetails(game) {
   const modal = document.getElementById('game-detail-modal');
@@ -176,7 +162,6 @@ export function openGameDetails(game) {
   const descText = game.desc || game.description || '';
   const iconText = game.icon || '';
 
-  // Resolve full-resolution images either from the global map or fallback.
   let images = game.images;
   if (!images && game._imgKey && itemImagesMap[game._imgKey]) {
     images = itemImagesMap[game._imgKey];
@@ -189,7 +174,6 @@ export function openGameDetails(game) {
     : (game.img ? [game.img] : []);
   detailGallery.index = 0;
 
-  // Build gallery HTML.
   let galleryHtml;
   if (detailGallery.images.length > 1) {
     galleryHtml = `
@@ -221,7 +205,6 @@ export function openGameDetails(game) {
     quantity: game.quantity
   });
 
-  // Check if this item is favorited
   const favLookup = getFavoriteLookup();
   const isFav = favLookup.has(`${game.name}::${game.platform || ''}`);
 

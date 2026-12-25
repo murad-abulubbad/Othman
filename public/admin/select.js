@@ -1,14 +1,6 @@
-// ═══════════════════════════════════════════════════════════════════
-//  SELECT MODULE  (admin)
-//  Draws a styled dropdown on top of a native <select>. The <select> keeps
-//  the value and fires `change`, so the rest of the code does not know.
-//  Desktop: a small menu under the button. Phone: a sheet from the bottom.
-// ═══════════════════════════════════════════════════════════════════
-
 const synced = [];
-let pop, back, current = null;   // current = { sel, btn, active }
+let pop, back, current = null;
 
-// Call after setting select.value from code (that fires no event).
 export function syncSelects() { synced.forEach(sync => sync()); }
 
 export function enhanceSelect(sel) {
@@ -52,7 +44,6 @@ function build() {
   pop.id = 'dd-pop';
   pop.setAttribute('role', 'listbox');
   document.body.append(back, pop);
-  // Keep focus on the button, which owns the keyboard.
   [pop, back].forEach(el => el.addEventListener('mousedown', e => e.preventDefault()));
   back.addEventListener('click', close);
   pop.addEventListener('click', e => {

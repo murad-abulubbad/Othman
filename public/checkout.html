@@ -9,7 +9,6 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192x192.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@700&display=swap" rel="stylesheet">
-<!-- Lucide icons CDN -->
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
 :root {
@@ -38,7 +37,6 @@ body {
   direction: rtl;
 }
 
-/* ══ ANIMATED BG ORBS ══ */
 .bg-orb {
   position: fixed; border-radius: 50%; filter: blur(80px);
   pointer-events: none; z-index: 0;
@@ -59,7 +57,6 @@ body {
   to   { transform: translate(30px,20px) scale(1.08); }
 }
 
-/* ══ NAV ══ */
 .co-nav {
   position: sticky; top: 0; z-index: 200;
   display: flex; align-items: center; justify-content: space-between;
@@ -107,7 +104,6 @@ body {
   box-shadow: 0 0 16px rgba(42,140,255,.2);
 }
 
-/* ══ PAGE TITLE ══ */
 .co-page-title {
   text-align: center; padding: 32px 16px 8px;
   position: relative; z-index: 1;
@@ -123,7 +119,6 @@ body {
   font-size: .82rem; color: var(--text-dim); margin-top: 6px;
 }
 
-/* ══ LAYOUT ══ */
 .co-wrap {
   max-width: 1020px; margin: 0 auto;
   padding: 20px clamp(10px, 4vw, 20px) 80px;
@@ -143,7 +138,6 @@ body {
   .co-page-title h1 { font-size: 1.3rem; }
 }
 
-/* ══ GLASS CARD ══ */
 .co-card {
   background: rgba(14,14,35,.6);
   backdrop-filter: blur(24px) saturate(150%);
@@ -176,7 +170,6 @@ body {
 }
 .co-card-title svg { color: var(--blue-bright); opacity: .8; }
 
-/* ══ ORDER ITEMS ══ */
 .co-item {
   display: flex; align-items: center; gap: clamp(8px, 2vw, 13px);
   padding: 11px 0;
@@ -217,7 +210,6 @@ body {
 
 .co-empty { text-align: center; padding: 40px 16px; color: var(--text-dim); font-size: .9rem; }
 
-/* ══ SUMMARY ══ */
 .co-summary-row {
   display: flex; justify-content: space-between; align-items: center;
   font-size: .85rem; padding: 9px 0;
@@ -245,7 +237,6 @@ body {
   background-clip: text;
 }
 
-/* ══ DELIVERY OPTIONS ══ */
 .delivery-options { display: flex; flex-direction: column; gap: 9px; }
 .delivery-option {
   display: flex; align-items: center; gap: 13px;
@@ -315,7 +306,6 @@ body {
   background-clip: text;
 }
 
-/* ══ NOTICE ══ */
 .co-notice {
   display: flex; align-items: flex-start; gap: 9px;
   background: rgba(251,191,36,.06);
@@ -327,7 +317,6 @@ body {
 .co-notice svg { color: var(--amber); flex-shrink: 0; margin-top: 1px; }
 .co-notice strong { color: #fbbf24; }
 
-/* ══ FORM ══ */
 .co-field { margin-bottom: 16px; }
 .co-field label {
   display: flex; align-items: center; gap: 6px;
@@ -358,7 +347,6 @@ body {
 }
 .co-field textarea { resize: vertical; min-height: 75px; }
 
-/* ══ SUBMIT ══ */
 .co-submit {
   width: 100%; padding: 15px;
   background: linear-gradient(135deg, #0052cc 0%, #2A8CFF 50%, #5b6cf5 100%);
@@ -387,14 +375,12 @@ body {
 .co-submit:active { transform: translateY(0); }
 .co-submit:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
 
-/* ══ ERR ══ */
 .co-err {
   color: #f87171; font-size: .82rem;
   margin-top: 10px; min-height: 18px;
   display: flex; align-items: center; gap: 6px;
 }
 
-/* ══ SUCCESS ══ */
 .co-success {
   display: none; text-align: center;
   padding: 80px 20px; position: relative; z-index: 1;
@@ -421,10 +407,8 @@ body {
 }
 .co-success .back-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(42,140,255,.5); }
 
-/* ══ SECTION DIVIDER ══ */
 .co-section-gap { margin-top: 16px; }
 
-/* ══ BOTTOM SHEET ══ */
 #contact-sheet {
   display: none;
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 901;
@@ -463,7 +447,6 @@ body {
 }
 .cs-close:hover { background: rgba(255,255,255,.14); color: #fff; }
 
-/* Two-column on tablet+, single column on mobile */
 .cs-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -497,13 +480,11 @@ body {
   </a>
 </nav>
 
-<!-- PAGE TITLE -->
 <div class="co-page-title">
   <h1>إتمام الطلب</h1>
   <p>راجع طلبك واختر طريقة الاستلام</p>
 </div>
 
-<!-- SUCCESS STATE -->
 <div class="co-success" id="co-success">
   <div class="co-success-icon">
     <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
@@ -513,10 +494,8 @@ body {
   <a href="index.html" class="back-btn">العودة للمتجر</a>
 </div>
 
-<!-- CHECKOUT FORM -->
 <div class="co-wrap" id="co-main">
 
-  <!-- RIGHT COL: Order summary (scrollable) -->
   <div>
     <div class="co-card">
       <div class="co-card-title">
@@ -526,7 +505,6 @@ body {
       <div id="co-items-list"><div class="co-empty">السلة فارغة</div></div>
     </div>
 
-    <!-- Summary totals -->
     <div class="co-card" style="margin-top:16px" id="co-totals-card">
       <div class="co-card-title">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -541,10 +519,8 @@ body {
     </div>
   </div>
 
-  <!-- LEFT COL: Delivery + form (sticky) -->
   <div class="co-col-sticky">
 
-    <!-- Delivery method -->
     <div class="co-card">
       <div class="co-card-title">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 5v3h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
@@ -611,7 +587,6 @@ body {
       </div>
     </div>
 
-    <!-- Trigger button -->
     <button class="co-submit" style="margin-top:16px" onclick="openContactSheet()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       متابعة وإرسال الطلب
@@ -620,14 +595,11 @@ body {
   </div>
 </div>
 
-<!-- ══ CONTACT BOTTOM SHEET ══ -->
 <div id="contact-overlay" onclick="closeContactSheet()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:900;backdrop-filter:blur(4px)"></div>
 <div id="contact-sheet">
-  <!-- Handle -->
   <div class="cs-handle-wrap">
     <div class="cs-handle"></div>
   </div>
-  <!-- Header -->
   <div class="cs-header">
     <div class="cs-title">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -685,16 +657,13 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db  = getFirestore(app);
 
-// ── Read cart from localStorage ──
 const CART_KEY = 'ofg-cart';
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]'); } catch {}
 
-// ── Delivery state ──
 let deliveryFee = 0;
 let deliveryLabel = '';
 
-// ── Render items ──
 function renderItems() {
   const list = document.getElementById('co-items-list');
   if (!cart.length) {
@@ -730,7 +699,6 @@ function updateTotals() {
   document.getElementById('sum-total').textContent    = (itemsTotal + deliveryFee).toFixed(2) + ' JOD';
 }
 
-// ── Delivery options ──
 document.querySelectorAll('.delivery-option').forEach(opt => {
   opt.addEventListener('click', () => {
     document.querySelectorAll('.delivery-option').forEach(o => o.classList.remove('selected'));
@@ -741,7 +709,6 @@ document.querySelectorAll('.delivery-option').forEach(opt => {
     deliveryLabel = opt.querySelector('.delivery-label')?.textContent || '';
     updateTotals();
 
-    // Show/hide address field
     const addrField = document.getElementById('address-field');
     if (radio && radio.value !== 'pickup') {
       addrField.style.display = 'block';
@@ -752,17 +719,14 @@ document.querySelectorAll('.delivery-option').forEach(opt => {
   });
 });
 
-// ── Bottom sheet ──
 window.openContactSheet = function() {
   const selectedOpt = document.querySelector('.delivery-option.selected');
   const errEl = document.getElementById('co-err');
   if (!selectedOpt) {
-    // flash delivery section
     document.querySelector('.delivery-options').style.outline = '2px solid #f87171';
     setTimeout(() => document.querySelector('.delivery-options').style.outline = '', 1800);
     return;
   }
-  // Show/hide address field based on selection
   const val = selectedOpt.querySelector('input').value;
   const addrField = document.getElementById('address-field');
   addrField.style.display = val !== 'pickup' ? 'block' : 'none';
@@ -783,7 +747,6 @@ window.closeContactSheet = function() {
   document.body.style.overflow = '';
 };
 
-// ── Submit ──
 window.placeOrder = async function() {
   const name    = document.getElementById('co-name').value.trim();
   const phone   = document.getElementById('co-phone').value.trim();
@@ -835,10 +798,8 @@ window.placeOrder = async function() {
       createdAt: serverTimestamp()
     });
 
-    // Clear cart
     localStorage.setItem(CART_KEY, '[]');
 
-    // Close sheet + show success
     closeContactSheet();
     document.getElementById('co-main').style.display       = 'none';
     document.querySelector('.co-page-title').style.display = 'none';
@@ -850,7 +811,6 @@ window.placeOrder = async function() {
   }
 };
 
-// ── Boot ──
 renderItems();
 </script>
 </body>

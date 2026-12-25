@@ -1,8 +1,3 @@
-// ═══════════════════════════════════════════════════════════════════
-//  UTILS MODULE
-//  Pure helpers — no side effects, no DOM mutation
-// ═══════════════════════════════════════════════════════════════════
-
 const HTML_ESCAPE_MAP = {
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 };
@@ -11,7 +6,6 @@ export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => HTML_ESCAPE_MAP[ch]);
 }
 
-// Convert Arabic/Persian digits then parse the first number found.
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 export function parsePriceValue(priceText) {
   const normalized = String(priceText || '').replace(/[٠-٩]/g, d => AR_DIGITS.indexOf(d));
@@ -19,7 +13,6 @@ export function parsePriceValue(priceText) {
   return match ? parseFloat(match[0]) : 0;
 }
 
-// Extract a YouTube video ID from a watch / embed / short URL or raw ID.
 export function extractYouTubeId(url) {
   if (!url) return '';
   const shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]+)/);
@@ -32,7 +25,6 @@ export function extractYouTubeId(url) {
   return url;
 }
 
-// Encode a JS value as a safe `onclick="fn('...')"` payload.
 export function encodeOnclick(value) {
   return encodeURIComponent(JSON.stringify(value)).replace(/'/g, '%27');
 }
@@ -42,9 +34,6 @@ export function decodeOnclick(encoded) {
   catch { return null; }
 }
 
-// Build a stable image-key for the global itemImagesMap.
-// An item is sold out only when quantity is explicitly zero. A missing
-// quantity means "not tracked", which must stay purchasable.
 export function isSoldOut(item) {
   const q = item?.quantity;
   return q !== null && q !== undefined && Number(q) === 0;
@@ -54,7 +43,6 @@ export function buildImageKey(name, mainImg) {
   return name + '_' + (mainImg || '').slice(-20);
 }
 
-// ── Copy / Right-click protection ───────────────────────────────
 export function initCopyProtection() {
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('copy', e => e.preventDefault());
