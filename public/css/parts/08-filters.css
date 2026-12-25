@@ -148,3 +148,22 @@
   color: #00ff88;
   font-weight: 600;
 }
+
+.custom-select-dropdown.genre-list {
+  right: auto;
+  width: 300px;
+  max-width: 88vw;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #0c0c22;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,255,136,0.5) transparent;
+}
+.custom-select-dropdown.genre-list.open {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.genre-list .custom-option { white-space: normal; }
+.genre-list .custom-option:first-child { grid-column: 1 / -1; }

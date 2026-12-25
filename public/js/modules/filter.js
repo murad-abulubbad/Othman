@@ -1,52 +1,44 @@
-import { escapeHtml } from './utils.js';
+import { escapeHtml, normalizeSearch } from './utils.js';
 import { renderGameGrid } from './products.js';
 
-const genreNormalize = { 'طخاخة': 'طخطخه', 'أكشن': 'أكشن و مغامرات', 'أكشن مغامرات': 'أكشن و مغامرات', 'VR': 'واقع افتراضي' };
+// Action and adventure are two choices, so a game typed as both shows under each.
+// The other entries are one type typed in several ways.
+const GENRE_KEYS = {
+  'اكشن ومغامرات': ['اكشن', 'مغامرات'], 'اكشن مغامرات': ['اكشن', 'مغامرات'], 'مغامره': ['مغامرات'], 'طخاخه': ['طخطخه'],
+  'vr': ['واقع افتراضي'], 'واقع افتراضي vr': ['واقع افتراضي'], 'واقع افتراضيvr': ['واقع افتراضي']
+};
+const GENRE_LABELS = { 'اكشن': 'أكشن', 'مغامرات': 'مغامرات', 'واقع افتراضي': 'واقع افتراضي VR', 'طخطخه': 'طخطخه' };
+
+function genresOf(item) {
+  const names = Array.isArray(item.genre) ? item.genre : (item.genre ? [item.genre] : []);
+  return new Map(names.flatMap(name => {
+    const key = normalizeSearch(name).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/ و /g, ' و');
+    return key ? (GENRE_KEYS[key] || [key]).map(k => [k, name]) : [];
+  }));
+}
 
 function buildFilterBarHtml(catId, catName, items) {
   const conditions = new Set();
-  const genres = new Set();
-  
+  const genres = new Map();
+
   items.forEach(item => {
-    if (item.condition) {
-      conditions.add(item.condition);
-    }
-    if (Array.isArray(item.genre)) {
-      item.genre.forEach(g => genres.add(g));
-    } else if (item.genre) {
-      genres.add(item.genre);
-    }
+    if (item.condition) conditions.add(item.condition);
+    genresOf(item).forEach((name, key) => {
+      const genre = genres.get(key) || { label: GENRE_LABELS[key] || name.trim(), count: 0 };
+      genre.count++;
+      genres.set(key, genre);
+    });
   });
-  
+
   const conditionOptions = ['<div class="custom-option" data-value="">الكل</div>'];
   conditions.forEach(c => {
     conditionOptions.push(`<div class="custom-option" data-value="${escapeHtml(c)}">${escapeHtml(c)}</div>`);
   });
   
-  const normalizedGenres = new Set();
-  genres.forEach(g => normalizedGenres.add(genreNormalize[g] || g));
+  const genreOptions = [...genres].sort(([, a], [, b]) => b.count - a.count).map(([key, { label }]) =>
+    `<div class="custom-option" data-value="${escapeHtml(key)}">${escapeHtml(label)}</div>`);
+  genreOptions.unshift('<div class="custom-option" data-value="">الكل</div>');
 
-  const genreOptions = ['<div class="custom-option" data-value="">الكل</div>'];
-  const genreLabels = {
-    'أكشن و مغامرات': 'أكشن و مغامرات',
-    'طخطخه': 'طخطخه',
-    'سولز': 'سولز',
-    'استراتيجية': 'استراتيجية',
-    'سيارات': 'سيارات',
-    'رعب': 'رعب',
-    'جماعية': 'جماعية',
-    'واقع افتراضي': 'واقع افتراضي',
-    'عالم مفتوح': 'عالم مفتوح',
-    'رياضة': 'رياضة',
-    'قتال': 'قتال',
-    'سباق': 'سباق',
-    'محاكاة': 'محاكاة'
-  };
-  normalizedGenres.forEach(g => {
-    const label = genreLabels[g] || g;
-    genreOptions.push(`<div class="custom-option" data-value="${escapeHtml(g)}">${escapeHtml(label)}</div>`);
-  });
-  
   const conditionDisplay = conditions.size > 0 ? '' : 'style="display:none"';
   const genreDisplay = genres.size > 0 ? '' : 'style="display:none"';
   
@@ -68,7 +60,7 @@ function buildFilterBarHtml(catId, catName, items) {
         </div>
         <div class="custom-select-wrap" data-type="genre" data-cat="${escapeHtml(catId)}" ${genreDisplay}>
           <button class="custom-select-btn cat-filter-genre" data-cat="${escapeHtml(catId)}" data-value="">النوع: الكل ▾</button>
-          <div class="custom-select-dropdown">
+          <div class="custom-select-dropdown genre-list">
             ${genreOptions.join('')}
           </div>
         </div>
@@ -91,11 +83,14 @@ export function setupCategoryFilter(catId, catName, items, color) {
   let sliderFrame = 0;
 
   if (priceSlider) {
-    const maxItemPrice = Math.max(...items.map(i => i.price || i.originalPrice || 0), 10);
-    const sliderMax = Math.ceil(maxItemPrice / 5) * 5;
+    const prices = items.map(i => i.price || i.originalPrice || 0).filter(price => price > 0);
+    const sliderMin = prices.length ? Math.ceil(Math.min(...prices)) : 0;
+    const sliderMax = Math.ceil(Math.max(...prices, 0) / 5) * 5;
+    priceSlider.min = sliderMin;
     priceSlider.max = sliderMax;
     priceSlider.value = sliderMax;
     if (priceValue) priceValue.textContent = `${sliderMax} دينار`;
+    if (sliderMin >= sliderMax) priceSlider.closest('.cat-filter-price').style.display = 'none';
   }
 
   function applyFilter() {
@@ -109,11 +104,7 @@ export function setupCategoryFilter(catId, catName, items, color) {
       const itemPrice = item.price || item.originalPrice || 0;
       const matchesPrice = !filterByPrice || itemPrice <= sliderVal;
       const matchesCondition = !conditionVal || (!item.contactOnly && (item.condition || 'مستعمل') === conditionVal);
-      const rawGenres = Array.isArray(item.genre)
-        ? item.genre
-        : (item.genre ? [item.genre] : []);
-      const itemGenres = rawGenres.map(g => genreNormalize[g] || g);
-      const matchesGenre = !genreVal || itemGenres.includes(genreVal);
+      const matchesGenre = !genreVal || genresOf(item).has(genreVal);
       return matchesSearch && matchesPrice && matchesCondition && matchesGenre;
     });
 
