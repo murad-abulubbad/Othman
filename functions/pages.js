@@ -20,6 +20,12 @@ function platformOf(category) {
   return '';
 }
 
+const PLATFORM_NAMES = { playstation: 'PlayStation', xbox: 'Xbox', wii: 'Nintendo Wii', nintendo: 'Nintendo', psp: 'PSP' };
+function platformName(category) {
+  const [name, version] = platformOf(category).split('-');
+  return [PLATFORM_NAMES[name], name === 'xbox' && version === '1' ? 'One' : version].filter(Boolean).join(' ');
+}
+
 // "Red Dead Redemption II" on PlayStation 4 becomes "red-dead-redemption-ii-playstation-4".
 function slugOf(name, category) {
   const clean = text => text.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 70).replace(/-$/, '');
@@ -53,10 +59,24 @@ function describe({ id, slug, category }, item) {
 
 const priceText = p => (p.price ? `${p.price.toFixed(2)} دينار` : p.service ? 'السعر عند التواصل' : 'حسب الطلب');
 
+// The name people type in Google: "Red Dead Redemption II - PlayStation 4".
+function fullName(p) {
+  const kind = platformName(p.category) || p.category;
+  return kind && !p.name.toLowerCase().includes(kind.toLowerCase()) ? `${p.name} - ${kind}` : p.name;
+}
+
+// The lines Google shows under the title.
 function summary(p) {
-  const intro = [p.name, p.category, p.condition].filter(Boolean).join(' - ');
-  const text = `${intro}. ${p.price ? `السعر ${priceText(p)}` : priceText(p)}. من ${STORE} في الأردن Jordan. ${p.description}`
-    .replace(/\s+/g, ' ').trim();
+  const name = fullName(p);
+  const english = !/[\u0600-\u06FF]/.test(name);
+  const text = [
+    p.service ? `${name} في الأردن من ${STORE}`
+      : english ? `Buy ${name} in Jordan at ${STORE}` : `اشتري ${name} في الأردن من ${STORE}`,
+    p.price ? `السعر ${priceText(p)}` : priceText(p),
+    p.condition && `الحالة: ${p.condition}`,
+    p.service ? '' : 'التوصيل متوفر',
+    p.description
+  ].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
   return text.length > 160 ? `${text.slice(0, 157)}...` : text;
 }
 
@@ -110,7 +130,7 @@ const FIELDS = ['name', 'imageUrl', 'images', 'originalPrice', 'discountPrice', 
 const asData = value => JSON.stringify(value).replace(/</g, '\\u003c');
 
 export function productPage(store, p, item) {
-  const title = `${p.name}${p.category && !p.name.includes(p.category) ? ` - ${p.category}` : ''} | ${STORE} Jordan الأردن`;
+  const title = `${fullName(p)} | ${STORE} Jordan الأردن`;
   const served = { id: p.id, platform: p.category };
   FIELDS.forEach(field => { if (item[field] !== undefined) served[field] = item[field]; });
 
