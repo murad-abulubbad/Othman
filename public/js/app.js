@@ -20,7 +20,7 @@ import {
 } from './modules/trailer.js';
 
 import {
-  navigateToPage, initRouterModule
+  navigateToPage, openProductSection, initRouterModule
 } from './modules/router.js';
 
 import { initNavbar } from './modules/navbar.js';
@@ -77,6 +77,7 @@ function handleClick(event) {
       categoriesOpen(false);
       return navigateToPage(value);
     case 'home': return navigateToPage('home');
+    case 'product-section': return openProductSection();
     case 'open-social': return document.getElementById('social-popup').classList.add('open');
     case 'social-backdrop':
       if (event.target === element) element.classList.remove('open');
@@ -120,7 +121,7 @@ function boot() {
   requestAnimationFrame(() => {
     initNavbar();
     initHomeSearch();
-    if (openServedProduct()) loadCatalogOnFirstTouch();
+    if (openServedProduct()) loadCatalogAfterProduct();
     else startFirestoreLoader();
     hideLoader();
   });
@@ -135,14 +136,12 @@ function boot() {
   }, { timeout: 2000 });
 }
 
-// Google opens every product page and never touches it; without this each visit would read the whole catalog.
-function loadCatalogOnFirstTouch() {
-  const signs = ['pointerdown', 'keydown', 'wheel'];
-  const start = () => {
-    signs.forEach(name => window.removeEventListener(name, start));
-    startFirestoreLoader();
-  };
-  signs.forEach(name => window.addEventListener(name, start, { passive: true }));
+// The product shows first, then the catalog loads by itself. Search engines open every product page
+// and need nothing more, so for them each visit does not read the whole catalog.
+function loadCatalogAfterProduct() {
+  if (/bot|crawl|spider|slurp|inspectiontool|lighthouse/i.test(navigator.userAgent)) return;
+  if (document.readyState === 'complete') startFirestoreLoader();
+  else window.addEventListener('load', startFirestoreLoader, { once: true });
 }
 
 function hideLoader() {

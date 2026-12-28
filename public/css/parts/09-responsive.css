@@ -353,7 +353,10 @@ body.product-page .game-detail-box {
   overflow: hidden;
   transition: none;
 }
-body.product-page .game-detail-close { display: none; }
+body.product-page .game-detail-close,
+body.product-page #catalog-loading { display: none; }
+body.product-page .page-back-btn.to-home,
+body:not(.product-page) .page-back-btn.to-section { display: none; }
 @media (max-width: 768px) {
   body.product-page .game-detail-modal { padding: 76px 12px 28px; }
 }

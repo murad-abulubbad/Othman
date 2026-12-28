@@ -305,3 +305,20 @@
 .game-detail-actions .contact-btn { min-height: 46px; padding: 10px 22px; font-size: 0.95rem; }
 .image-card-price.image-card-price-text.is-contact,
 .game-detail-price.is-contact { font-family: 'Cairo', sans-serif; font-size: 0.95rem; letter-spacing: 0; }
+
+/* Shown until the products arrive. */
+.catalog-loading-text {
+  grid-column: 1 / -1;
+  margin-bottom: 30px;
+  text-align: center;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+}
+.skeleton-card {
+  height: 420px;
+  border-radius: 14px;
+  border: 1px solid rgba(0,85,204,0.3);
+  background: linear-gradient(160deg, rgba(0,85,204,0.18), rgba(5,5,16,0.95));
+  animation: skeletonPulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes skeletonPulse { from { opacity: 0.45; } to { opacity: 0.9; } }

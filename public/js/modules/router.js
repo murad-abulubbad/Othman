@@ -1,5 +1,6 @@
 import { leaveProductPage } from './products.js';
 import { PAGE_TITLES, PAGE_IDS, catPageTitles, setPendingDeepLink } from './state.js';
+import { arabicSlug } from './slug.js';
 
 const TRANS_TITLE_COLORS = [
   { name: 'red',   c: '#D6002A' },
@@ -14,7 +15,7 @@ const isSection = id => PAGE_IDS.includes(id) || id.startsWith('cat-') || Boolea
 const urlOf = pageId => (pageId === 'home' ? '/' : `/${encodeURIComponent(pageId)}`);
 
 // Sections used to live after a "#"; links customers saved in that form still open.
-function currentPage() {
+export function currentPage() {
   if (location.pathname.startsWith('/products/')) return 'home';
   let name = location.pathname.replace(/^\/|\/$/g, '').replace(/^index(\.html)?$/, '') || location.hash.slice(1);
   try { name = decodeURIComponent(name); } catch {}
@@ -48,7 +49,8 @@ export function navigateToPage(pageId, push = true) {
 
   _pageTransitionLock = true;
 
-  const originalOverflow = document.body.style.overflow;
+  // A product page keeps the scroll lock of its details box; carried over, it would freeze the next page.
+  const originalOverflow = document.body.classList.contains('product-page') ? '' : document.body.style.overflow;
   document.body.style.overflow = 'hidden';
 
   overlay?.classList.remove('exit');
@@ -62,7 +64,7 @@ export function navigateToPage(pageId, push = true) {
     } else {
       document.body.classList.add('in-page-mode');
       document.querySelectorAll('section.page-active').forEach(s => s.classList.remove('page-active'));
-      const next = document.getElementById(pageId);
+      const next = document.getElementById(pageId) || document.getElementById('catalog-loading');
       if (next) {
         next.classList.add('page-active');
         revealCardsIn(next);
@@ -81,6 +83,16 @@ export function navigateToPage(pageId, push = true) {
       _pageTransitionLock = false;
     }, 900);
   }, 1100);
+}
+
+// From a /products/... page to the section its product belongs to.
+export function openProductSection() {
+  const { platform } = JSON.parse(document.getElementById('served-product').textContent);
+  const name = arabicSlug(platform);
+  const section = window._oldSectionLinks?.get(name);
+  if (section || !name) return navigateToPage(section || 'home');
+  // The catalog is not loaded yet: the old form of the link opens the right section once it is.
+  location.assign(`/${encodeURIComponent(name)}`);
 }
 
 function onAnchorClick(e) {

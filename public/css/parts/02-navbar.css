@@ -68,6 +68,7 @@ nav.shrunk { height: 55px; background: rgba(8,10,32,0.96); }
   transform: translateY(-1px);
 }
 
+.nav-start { display: flex; align-items: center; gap: 6px; }
 .nav-hamburger {
   background: none; border: none; cursor: pointer;
   display: flex; flex-direction: column; gap: 5px;

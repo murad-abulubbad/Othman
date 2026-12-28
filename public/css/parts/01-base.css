@@ -174,7 +174,11 @@ section#home { background: transparent; }
   opacity: 0; transform: translateX(100px);
   pointer-events: none;
 }
-#toast.show { opacity: 1; transform: translateX(0); pointer-events: auto; }
+#toast.show { opacity: 1; transform: translateX(0); }
+/* Above the back button, which sits in the same corner on a phone. */
+@media (max-width: 768px) {
+  #toast { bottom: 92px; max-width: calc(100vw - 40px); }
+}
 #toast .toast-icon { font-size: 1.4rem; }
 
 .btn-red, .btn-blue, .add-btn,

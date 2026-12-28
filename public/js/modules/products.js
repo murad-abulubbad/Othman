@@ -8,9 +8,23 @@ const HEART_ICON_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="cu
 const PLAY_BIG_SVG = `<svg width='14' height='14' viewBox='0 0 24 24' fill='currentColor'><path d='M8 5v14l11-7z'/></svg>`;
 const CART_BIG_SVG = `<svg width='14' height='14' viewBox='0 0 24 24' fill='currentColor'><path d='M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-14.5-14h-2V2H0v2h1.5l2.7 5.59L3.25 12c-.16.28-.25.61-.25.96C3 14.1 3.9 15 5 15h14v-2H5.42c-.14 0-.25-.11-.25-.25l.03-.12L6.1 11H19c.75 0 1.41-.41 1.75-1.03L23.7 4H4.21l-.71-2H2.5z'/></svg>`;
 
+// Cards are drawn a batch at a time: the next batch is added when the customer gets near the last card.
+export const BATCH = 24;
+const waiting = new WeakMap();
+const nearEnd = new IntersectionObserver(entries => entries.forEach(({ isIntersecting, target }) => {
+  if (!isIntersecting) return;
+  nearEnd.unobserve(target);
+  waiting.get(target)?.();
+}), { rootMargin: '900px' });
+
 export function renderGameGrid(targetId, games, platform, color) {
   const grid = document.getElementById(targetId);
   if (!grid) return;
+  grid.innerHTML = '';
+  addCards(grid, games, platform, color);
+}
+
+function addCards(grid, games, platform, color) {
 
   const isPS5 = platform === 'PS5';
   const platformColor = /^#[0-9a-f]{6}$/i.test(color) ? color : (isPS5 ? '#2A8CFF' : '#CC0000');
@@ -20,7 +34,8 @@ export function renderGameGrid(targetId, games, platform, color) {
   const favoriteLookup = getFavoriteLookup();
   const showPlatformBadge = platform && platform !== 'Other' && platform !== 'أخرى';
 
-  grid.innerHTML = games.map(g => {
+  const cards = document.createElement('template');
+  cards.innerHTML = games.slice(0, BATCH).map(g => {
     const condition = g.contactOnly ? '' : g.condition || 'مستعمل';
     const conditionClass = condition === 'جديد' ? ' is-new' : '';
     const isOutOfStock = isSoldOut(g);
@@ -108,12 +123,20 @@ export function renderGameGrid(targetId, games, platform, color) {
     </div>`;
   }).join('');
 
+  const added = [...cards.content.children];
+  grid.append(...added);
   requestAnimationFrame(() => {
-    grid.querySelectorAll('.image-card').forEach((el, i) => {
+    added.forEach((el, i) => {
       el.style.transitionDelay = ((i % 6) * 0.05) + 's';
       el.classList.add('visible');
     });
   });
+
+  const rest = games.slice(BATCH);
+  if (!rest.length) return;
+  const last = added.at(-1);
+  waiting.set(last, () => { if (last.parentNode === grid) addCards(grid, rest, platform, color); });
+  nearEnd.observe(last);
 }
 
 // Slide an arrow or thumbnail is heading to; null while the customer swipes freely.

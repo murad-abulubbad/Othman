@@ -1,4 +1,4 @@
-import { app } from '../firebase.js';
+import { app } from '../firebase-store.js';
 import { escapeHtml } from './modules/utils.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
 

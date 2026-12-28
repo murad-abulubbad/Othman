@@ -1,22 +1,23 @@
 import { escapeHtml } from './utils.js';
-import { db, collection, query, orderBy, getDocs, onSnapshot } from '../../firebase.js';
+import { db, collection, query, where, limit, orderBy, getDocs, onSnapshot } from '../../firebase-store.js';
 import { catItems, catPageTitles, linkCartToCatalog } from './state.js';
-import { renderGameGrid, openGameDetails } from './products.js';
+import { BATCH, renderGameGrid, openGameDetails } from './products.js';
 import { buildFilterBarHtml, setupCategoryFilter, attachDropdownCloseHandler } from './filter.js';
-import { applyPendingDeepLink } from './router.js';
+import { applyPendingDeepLink, currentPage } from './router.js';
 import { sectionSlug, arabicSlug } from './slug.js';
 import { initTickerVisibility } from './effects.js';
 import { refreshHomeSearch } from './search.js';
 
 const CACHE_KEY = 'ofg_data_cache';
-const CACHE_TTL = 5 * 60 * 1000;
+// Saved products only fill the page at once; the live ones replace them as soon as they arrive.
+const CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
 
 function getCachedData() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const { ts, categories, items } = JSON.parse(raw);
-    if (Date.now() - ts > CACHE_TTL) return null;
+    if (Date.now() - ts > CACHE_TTL || !categories.length || !items.length) return null;
     return { categories, items };
   } catch { return null; }
 }
@@ -36,13 +37,60 @@ let _items = [];
 let _catsReady = false;
 let _itemsReady = false;
 let _rendered = false;
+let _shown = '';
 let _unsubCats = null;
 let _unsubItems = null;
 
 function tryRender() {
   if (!_catsReady || !_itemsReady) return;
   setCachedData(_categories, _items);
+  showCatalog();
+}
+
+// Drawing the same catalog again would restart its images and clear the customer's filters.
+function showCatalog() {
+  const data = JSON.stringify([_categories, _items]);
+  if (data === _shown) return;
+  _shown = data;
   renderAll(_categories, _items);
+}
+
+// Before the server answers, or without a connection, Firestore gives what it happens to hold: nothing, or
+// a few products. Only a list the server confirmed is the store; LIVE makes sure the confirmation is reported.
+const isPartial = snap => snap.metadata.fromCache;
+const LIVE = { includeMetadataChanges: true };
+
+// Firestore sends the fields in a different order each time; sorted, the same product always reads the same.
+const readDoc = d => Object.fromEntries(
+  Object.entries({ id: d.id, ...d.data() }).sort(([a], [b]) => (a < b ? -1 : 1)));
+
+function listenToItems() {
+  const onItems = (snap) => {
+    if (isPartial(snap)) return;
+    _items = snap.docs.map(readDoc);
+    _itemsReady = true;
+    tryRender();
+  };
+  _unsubItems = onSnapshot(collection(db, 'Items'), LIVE, onItems,
+    () => getDocs(collection(db, 'Items')).then(onItems));
+}
+
+// On a section's own link its first products are read alone, so they show before the whole catalog arrives.
+async function showFirstItems() {
+  const cat = nameSections(_categories).find(c => c.slug === currentPage());
+  if (!cat) return;
+  const snap = await getDocs(query(collection(db, 'Items'), where('categoryID', '==', cat.id), limit(BATCH)));
+  const loading = document.getElementById('catalog-loading');
+  if (_rendered || snap.empty || !loading || currentPage() !== cat.slug) return;
+
+  loading.classList.remove('page-active');
+  loading.insertAdjacentHTML('afterend', `
+    <section id="${cat.slug}" class="dynamic-category-section page-active">
+      ${sectionTitle(cat)}
+      <p class="catalog-loading-text">جاري تحميل باقي المنتجات...</p>
+      <div class="image-grid" id="first-items"></div>
+    </section>`);
+  renderGameGrid('first-items', snap.docs.map(d => ({ ...formatItem(readDoc(d)), platform: cat.name })), cat.name, cat.color);
 }
 
 export function startFirestoreLoader() {
@@ -52,42 +100,31 @@ export function startFirestoreLoader() {
     _items = cached.items;
     _catsReady = true;
     _itemsReady = true;
-    renderAll(_categories, _items);
+    showCatalog();
   }
 
   if (_unsubCats) { _unsubCats(); _unsubCats = null; }
   if (_unsubItems) { _unsubItems(); _unsubItems = null; }
 
+  const wantsSection = !_rendered && Boolean(window._pendingDeepLink);
+
+  const onCategories = (snap) => {
+    if (isPartial(snap)) return;
+    _categories = snap.docs.map(readDoc);
+    _catsReady = true;
+    if (!_itemsReady) renderSectionCards(nameSections(_categories));
+    tryRender();
+    // Asked for together, the sections would wait for every product to arrive.
+    if (_unsubItems) return;
+    _unsubItems = () => {};
+    if (wantsSection) showFirstItems().catch(() => {}).finally(listenToItems);
+    else listenToItems();
+  };
   _unsubCats = onSnapshot(
     query(collection(db, 'Categories'), orderBy('order', 'asc')),
-    (snap) => {
-      _categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      _catsReady = true;
-      tryRender();
-    },
-    () => {
-      getDocs(collection(db, 'Categories')).then(snap => {
-        _categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        _catsReady = true;
-        tryRender();
-      });
-    }
-  );
-
-  _unsubItems = onSnapshot(
-    collection(db, 'Items'),
-    (snap) => {
-      _items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      _itemsReady = true;
-      tryRender();
-    },
-    () => {
-      getDocs(collection(db, 'Items')).then(snap => {
-        _items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        _itemsReady = true;
-        tryRender();
-      });
-    }
+    LIVE,
+    onCategories,
+    () => getDocs(collection(db, 'Categories')).then(onCategories)
   );
 
   attachDropdownCloseHandler();
@@ -153,25 +190,40 @@ function formatItem(item) {
   };
 }
 
-function renderAll(categories, items) {
+// Gives every section its link name.
+function nameSections(categories) {
+  const slugMap = new Map();
+  const oldLinks = new Map();
+  const named = categories.map(cat => {
+    const slug = sectionSlug(cat, slugMap);
+    oldLinks.set(arabicSlug(cat.name), slug);
+    slugMap.set(slug, cat.id);
+    return { ...cat, slug };
+  });
+  window._catSlugMap = slugMap;
+  window._oldSectionLinks = oldLinks;
+  return named;
+}
+
+function sectionTitle(cat) {
+  const color = /^#[0-9a-f]{6}$/i.test(cat.color) ? cat.color : '#3b82f6';
+  return `<h2 class="section-title visible" style="color:${color};text-shadow:0 0 20px ${color}40">${escapeHtml(cat.name)}</h2>
+        <div class="section-line visible" style="background:${color};box-shadow:0 0 15px ${color}"></div>`;
+}
+
+function renderAll(allCategories, items) {
   _rendered = true;
   try {
+    const categories = nameSections(allCategories);
     const itemsByCategory = new Map();
     const categoriesById = new Map();
     const categoryCounts = new Map();
 
-    const slugMap = new Map();
-    const oldLinks = new Map();
     categories.forEach(cat => {
-      cat.slug = sectionSlug(cat, slugMap);
-      oldLinks.set(arabicSlug(cat.name), cat.slug);
-      slugMap.set(cat.slug, cat.id);
       categoriesById.set(cat.id, cat);
       itemsByCategory.set(cat.id, []);
       categoryCounts.set(cat.id, 0);
     });
-    window._catSlugMap = slugMap;
-    window._oldSectionLinks = oldLinks;
 
     items.forEach(item => {
       const catId = item.categoryID;
@@ -202,6 +254,7 @@ function replaceNavImage(event) {
   if (event.target.matches('img.section-nav-icon')) event.target.outerHTML = PLACEHOLDER_NAV_ICON;
 }
 
+let _sectionCards = '';
 function renderSectionCards(categories) {
   const sectionsGrid = document.getElementById('sections-grid');
   if (!sectionsGrid) return;
@@ -213,7 +266,7 @@ function renderSectionCards(categories) {
 
   sectionsGrid.addEventListener('error', replaceNavImage, true);
 
-  sectionsGrid.innerHTML = categories.map(cat => {
+  const cards = categories.map(cat => {
     const iconHtml = cat.imageUrl
       ? `<img class="section-nav-icon" src="${escapeHtml(cat.imageUrl)}" alt="${escapeHtml(cat.name)}">`
       : PLACEHOLDER_NAV_ICON;
@@ -223,6 +276,9 @@ function renderSectionCards(categories) {
         <div class="section-nav-name">${escapeHtml(cat.name)}</div>
       </a>`;
   }).join('');
+  if (cards === _sectionCards) return;
+  _sectionCards = cards;
+  sectionsGrid.innerHTML = cards;
 
   requestAnimationFrame(() => {
     sectionsGrid.querySelectorAll('.section-nav-card').forEach((el, i) => {
@@ -243,11 +299,9 @@ function renderDynamicSections(categories, items, itemsByCategory) {
       ? `${buildFilterBarHtml(cat.id, cat.name, categoryItems)}<div class="image-grid" id="grid-cat-${escapeHtml(cat.id)}"></div>`
       : COMING_SOON_HTML(cat.name);
 
-    const titleColor = /^#[0-9a-f]{6}$/i.test(cat.color) ? cat.color : '#3b82f6';
     return `
       <section id="${cat.slug}" class="dynamic-category-section" data-cat-id="${escapeHtml(cat.id)}">
-        <h2 class="section-title visible" style="color:${titleColor};text-shadow:0 0 20px ${titleColor}40">${escapeHtml(cat.name)}</h2>
-        <div class="section-line visible" style="background:${titleColor};box-shadow:0 0 15px ${titleColor}"></div>
+        ${sectionTitle(cat)}
         ${body}
       </section>`;
   }).join('');
