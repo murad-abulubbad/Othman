@@ -1,0 +1,38 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    match /Items/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /Categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /Genres/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /Meta/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /Orders/{id} {
+      allow read: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
