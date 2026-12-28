@@ -371,3 +371,6 @@ img.console-float { height: auto; display: block; }
 }
 .home-search-more:hover { background: rgba(42,140,255,0.2); }
 .home-search-note { padding: 14px 10px; text-align: center; font-size: 0.88rem; color: rgba(255,255,255,0.7); }
+@media (max-width: 768px) {
+  body:has(.home-search-results:not([hidden])) .favorite-toggle-btn { visibility: hidden; }
+}

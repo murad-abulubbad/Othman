@@ -264,17 +264,3 @@
   display: flex; align-items: center; justify-content: center;
   border: 2px solid #0E0E1F;
 }
-
-/* Where the page has no empty margin beside it, the heart sits in the top bar instead of over the products. */
-@media (max-width: 1400px) {
-  .nav-start .favorite-toggle-btn,
-  .nav-start .favorite-toggle-btn:hover {
-    position: relative; top: auto; right: auto;
-    transform: none;
-    width: 36px; height: 36px;
-    flex-shrink: 0; padding: 0;
-    font-size: 1.1rem;
-    box-shadow: none;
-  }
-  .nav-start .favorite-toggle-badge { min-width: 18px; height: 18px; font-size: 0.65rem; }
-}
