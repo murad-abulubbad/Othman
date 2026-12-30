@@ -4,6 +4,7 @@ import {
 } from 'firebase/firestore';
 import { STATUSES, getCounts, orderChanged } from './sales.js';
 import { askConfirm } from './confirm.js';
+import { photo } from './thumbs.js';
 
 const TONE = { 'جديد': 'new', 'مؤكد': 'ok', 'منجز': 'done', 'ملغي': 'off' };
 const PAGE = 50;
@@ -76,6 +77,15 @@ function subscribe(st, size) {
     });
 }
 
+// WebViews may block the browser clipboard, so the app copies natively.
+async function copyText(value, what) {
+  try {
+    if (window.CopyText) window.CopyText.postMessage(value);
+    else await navigator.clipboard.writeText(value);
+    ui.toast(`تم نسخ ${what}`);
+  } catch { ui.toast('تعذّر النسخ', true); }
+}
+
 const money = n => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const when  = ts => ts?.toDate
   ? ts.toDate().toLocaleString('ar-JO-u-nu-latn', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : 'بدون تاريخ';
@@ -115,6 +125,7 @@ function orderCard(o) {
   const pieces = items.reduce((s, i) => s + (Number(i.qty) || 1), 0);
   const tel = String(o.phone || '').replace(/[^\d+]/g, '');
   const row = (label, value) => value ? `<div><dt>${label}</dt><dd><bdi>${esc(value)}</bdi></dd></div>` : '';
+  const contact = [o.customerName, tel, o.address].filter(Boolean).join('\n');
   return `
     <article class="order${isOpen ? ' open' : ''}" data-order="${id}">
       <button class="order-head" aria-expanded="${isOpen}">
@@ -125,12 +136,15 @@ function orderCard(o) {
       </button>
       ${isOpen ? `<div class="order-body">
         <div class="order-items">${items.map(i => `
-          <div><img src="${esc(i.imageUrl || '')}" alt="" loading="lazy" data-hide-on-error>
+          <div><img ${photo(i.imageUrl, esc)} alt="" data-hide-on-error>
             <span><bdi>${esc(i.name || 'بدون اسم')}</bdi><small>${[i.condition, i.platform].filter(Boolean).map(esc).join('، ')}</small></span>
             <em>× ${Number(i.qty) || 1}</em><b>${money((i.price || 0) * (i.qty || 1))}</b></div>`).join('') || '<p class="hint">لا توجد منتجات في الطلب</p>'}</div>
+        ${contact ? `<button class="btn2 btn2-primary order-copy" data-copy="${esc(contact)}" data-copy-what="بيانات الزبون">${icon('copy')}نسخ الاسم والهاتف والعنوان</button>` : ''}
         <dl>
+          ${row('الاسم', o.customerName)}
           ${tel ? `<div><dt>الهاتف</dt><dd><a href="tel:${esc(tel)}"><bdi dir="ltr">${esc(o.phone)}</bdi></a></dd></div>` : ''}
-          ${row('البريد', o.email)}${row('الاستلام', o.deliveryMethod)}${row('العنوان', o.address)}
+          ${row('العنوان', o.address)}
+          ${row('الاستلام', o.deliveryMethod)}${row('البريد', o.email)}
           ${o.deliveryFee > 0 ? row('رسوم التوصيل', money(o.deliveryFee) + ' JOD') : ''}${o.discount > 0 ? row('كود الخصم', `${o.promoCode} (- ${money(o.discount)} JOD)`) : ''}${row('ملاحظة', o.note)}
           ${row('رقم الطلب', o.id)}
         </dl>
@@ -147,6 +161,8 @@ async function onClick(e) {
   const hit = sel => e.target.closest(sel);
   if (hit('[data-order-more]'))  return subscribe(status, feeds.get(status).size + PAGE);
   if (hit('[data-order-retry]')) { feeds.delete(status); return showOrders(status, text); }
+  const copy = hit('[data-copy]');
+  if (copy) return copyText(copy.dataset.copy, copy.dataset.copyWhat);
   const card = hit('[data-order]');
   if (!card) return;
   const id = card.dataset.order, from = status;

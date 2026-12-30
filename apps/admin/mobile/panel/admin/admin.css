@@ -6,7 +6,7 @@ body{background:radial-gradient(ellipse 100% 80% at 0% 0%,rgba(30,100,255,.75),t
      background-attachment:fixed;min-height:100vh;color:var(--w);font-family:'Cairo',sans-serif;direction:rtl}
 
 #login-overlay{position:fixed;inset:0;z-index:9999;display:flex;overflow-y:auto;align-items:safe center;
-  justify-content:center;background:rgba(8,8,24,.88);backdrop-filter:blur(10px)}
+  justify-content:center;background:rgba(8,8,24,.88)}
 .login-card{background:var(--dk2);border:1px solid rgba(255,255,255,.1);border-radius:18px;
   padding:44px 36px;width:min(400px,95vw);text-align:center;
   box-shadow:0 12px 50px rgba(0,0,0,.6),0 0 0 1px rgba(255,45,85,.08)}

@@ -86,7 +86,7 @@
 
 .main{padding:0 28px 100px;min-width:0}
 .topbar{position:sticky;top:0;z-index:20;display:flex;gap:12px;padding:16px 28px;margin-inline:-28px;
-  background:rgba(11,14,29,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  background:rgba(11,14,29,.97)}
 .view-head{display:flex;align-items:center;gap:16px;margin:6px 0 20px}
 #view-head{--tint:var(--blue);padding:18px 20px;border-radius:18px;background:var(--s1);
   background:linear-gradient(to left,color-mix(in srgb,var(--tint) 34%,var(--s1)),var(--s1) 75%)}
@@ -435,6 +435,7 @@ a.bar:hover{background:var(--s2)}
 .order dt{color:var(--mute);font-size:.8rem}
 .order dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .order dd a{display:inline-block;color:#7fbaff;padding-block:4px}
+.order-copy{width:100%;min-height:50px;margin-top:14px}
 .order-foot{display:flex;flex-wrap:wrap;gap:10px}
 .order-foot .seg{flex:1 1 340px}
 .order-foot .seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:7px;background:none;color:var(--mute);

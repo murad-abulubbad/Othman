@@ -8,6 +8,7 @@ import { initGenres, loadGenres, renderGenreTags, getGenres, setGenres, renderGe
 import { askConfirm } from './confirm.js';
 import { uploadCatImage, uploadItemImage, deleteStoredImages } from './upload.js';
 import { readCatalog, writeCatalog } from './cache.js';
+import { photo } from './thumbs.js';
 import { enhanceSelect, syncSelects } from './select.js';
 import { loadSales, setDays, getCounts } from './sales.js';
 import { renderHome, periodPicker } from './home.js';
@@ -94,7 +95,7 @@ const genresOf    = it => Array.isArray(it.genre) ? it.genre : (it.genre ? [it.g
 const imagesOf    = it => it?.images?.length ? [...it.images] : (it?.imageUrl ? [it.imageUrl] : []);
 
 function thumb(cat) {
-  if (cat?.imageUrl) return `<img class="thumb" src="${esc(cat.imageUrl)}" alt="" loading="lazy">`;
+  if (cat?.imageUrl) return `<img class="thumb" ${photo(cat.imageUrl, esc)} alt="">`;
   return `<span class="thumb" style="background:${esc(cat?.color || '')}">${esc((cat?.name || '؟').trim()[0])}</span>`;
 }
 
@@ -397,6 +398,7 @@ const inView = it =>
 
 const STATUS = [
   ['all',      'الكل',        () => true],
+  ['none',     'بدون تصنيف',  isUncategorized],
   ['in',       'متوفر',       it => !isSoldOut(it)],
   ['out',      'نفذ',         isSoldOut],
   ['sale',     'عليه خصم',    hasDiscount],
@@ -455,7 +457,7 @@ function itemCard(it) {
     <article class="card${out ? ' out' : ''}${sel ? ' sel' : ''}" data-item-edit="${id}">
       <label class="pick"><input type="checkbox" data-item-select="${id}" ${sel ? 'checked' : ''} aria-label="تحديد ${esc(it.name)}"></label>
       <div class="cover">
-        ${imagesOf(it)[0] ? `<img src="${esc(imagesOf(it)[0])}" alt="" loading="lazy" data-hide-on-error>` : ''}
+        ${imagesOf(it)[0] ? `<img ${photo(imagesOf(it)[0], esc)} alt="" data-hide-on-error>` : ''}
         <div class="flags">
           ${out ? '<span class="flag flag-out">نفذ</span>' : ''}
           ${off ? `<span class="flag flag-off">خصم ${off}%</span>` : ''}
@@ -481,7 +483,7 @@ function renderItems() {
 
   const passesFilters = filterTest();
   const base = items.filter(it => inView(it) && passesFilters(it));
-  $('status-chips').innerHTML = STATUS.map(([key, label, test]) =>
+  $('status-chips').innerHTML = STATUS.filter(([key]) => key !== 'none' || view.type === 'all').map(([key, label, test]) =>
     `<button class="chip" data-status="${key}" aria-pressed="${filters.status === key}">${label}<b>${base.filter(test).length}</b></button>`
   ).join('');
 
@@ -1033,7 +1035,11 @@ document.addEventListener('change', e => {
   syncSelection();
 });
 
-$('item-search').addEventListener('input', e => setFilter('text', e.target.value.trim()));
+let typing;
+$('item-search').addEventListener('input', () => {
+  clearTimeout(typing);
+  typing = setTimeout(() => setFilter('text', $('item-search').value.trim()), 200);
+});
 $('filter-condition').addEventListener('change', e => setFilter('condition', e.target.value));
 $('filter-genre').addEventListener('change', e => setFilter('genre', e.target.value));
 $('item-sort').addEventListener('change', e => setFilter('sort', e.target.value));

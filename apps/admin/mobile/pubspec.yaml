@@ -1,7 +1,7 @@
 name: admin
 description: "Private Othman for Gaming dashboard."
 publish_to: 'none'
-version: 2.2.0+4
+version: 2.4.1+8
 
 environment:
   sdk: ^3.14.4
@@ -12,6 +12,7 @@ dependencies:
   firebase_messaging: ^17.2.0
   flutter:
     sdk: flutter
+  image: ^4.15.1
   local_auth: ^3.0.4
   material_ui: ^1.1.0
   url_launcher: ^6.3.3

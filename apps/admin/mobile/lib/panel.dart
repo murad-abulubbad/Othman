@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'order_push.dart';
+import 'thumbs.dart';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
@@ -193,6 +194,24 @@ class _AdminPanelState extends State<AdminPanel> {
         'OrderDevice',
         onMessageReceived: (event) {
           if (current == generation) unawaited(deviceEvent(event.message));
+        },
+      );
+      await web.addJavaScriptChannel(
+        'Thumb',
+        onMessageReceived: (event) async {
+          final url = event.message;
+          final data = await thumbs.load(url);
+          if (!mounted || current != generation) return;
+          await run(
+            'window.thumbReady(${jsonEncode(url)}, ${jsonEncode(data)})',
+          );
+        },
+      );
+      await web.addJavaScriptChannel(
+        'CopyText',
+        onMessageReceived: (event) {
+          if (current != generation) return;
+          unawaited(Clipboard.setData(ClipboardData(text: event.message)));
         },
       );
       await web.addJavaScriptChannel(

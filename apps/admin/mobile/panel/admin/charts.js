@@ -1,3 +1,5 @@
+import { photo } from './thumbs.js';
+
 export const num   = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
 export const money = n => Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 
@@ -40,7 +42,7 @@ export const tile = (label, value, { unit = '', href = '', note = '', cls = '' }
 
 export function productList(rows, esc) {
   return `<div class="top">${rows.map(r => {
-    const inner = `<img src="${esc(r.imageUrl || '')}" alt="" loading="lazy" data-hide-on-error>
+    const inner = `<img ${photo(r.imageUrl, esc)} alt="" data-hide-on-error>
       <span><bdi>${esc(r.name)}</bdi>${r.note ? `<small>${r.note}</small>` : ''}</span><b>${r.value}</b>`;
     return r.it ? `<button data-item-open="${esc(r.it.id)}">${inner}</button>` : `<div>${inner}</div>`;
   }).join('')}</div>`;
