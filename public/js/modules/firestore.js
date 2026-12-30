@@ -260,7 +260,7 @@ function renderSectionCards(categories) {
   if (!sectionsGrid) return;
 
   if (categories.length === 0) {
-    sectionsGrid.innerHTML = '<div style="color: rgba(255,255,255,0.5); text-align: center; padding: 40px;">لا توجد أقسام حالياً. أضف أقسام من لوحة الإدارة.</div>';
+    sectionsGrid.innerHTML = '<div style="color: rgba(255,255,255,0.5); text-align: center; padding: 40px;">لا توجد أقسام حالياً.</div>';
     return;
   }
 

@@ -1,6 +1,6 @@
 import { normalizeSearch } from './utils.js';
 
-const RESERVED = new Set(['home', 'sections', 'admin', 'orders', 'checkout', 'index', 'products', 'js', 'css', 'images', 'assets']);
+const RESERVED = new Set(['home', 'sections', 'checkout', 'index', 'products', 'js', 'css', 'images', 'assets']);
 
 // Arabic section names in English, so a copied link stays readable. Longer phrases come first.
 const BRANDS = [

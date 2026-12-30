@@ -77,7 +77,7 @@ function readPromo(data) {
   };
 }
 
-// Admin panel only: index.js lets signed-in accounts through and nobody else.
+// Admin app only: index.js lets the accounts in admin-access.js through and nobody else.
 export async function managePromos(db, data) {
   const codes = db.collection('PromoCodes');
   if (data?.action === 'list') {

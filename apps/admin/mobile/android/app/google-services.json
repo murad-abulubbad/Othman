@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "373163148442",
+    "project_id": "othmanforgaming",
+    "storage_bucket": "othmanforgaming.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:373163148442:android:a04d6b66a9bf78fe2b8b23",
+        "android_client_info": {
+          "package_name": "com.othmanforgaming.admin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "373163148442-j470aobgln3251fqvnjgeflisvl5jkvu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBKa6n9hZWq_ylY_fW5F6bJvWefJUBEsgo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "373163148442-j470aobgln3251fqvnjgeflisvl5jkvu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

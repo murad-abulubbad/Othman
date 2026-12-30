@@ -6,6 +6,8 @@
 
   },
 
+  "storage": { "rules": "storage.rules" },
+
   "functions": {
 
     "source": "functions",
@@ -36,7 +38,7 @@
       {
         "source": "**",
         "headers": [
-          { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://firestore.googleapis.com https://firebasestorage.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://europe-west1-othmanforgaming.cloudfunctions.net; frame-src https://www.youtube.com https://www.dailymotion.com https://othmanforgaming.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
+          { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://firestore.googleapis.com https://firebasestorage.googleapis.com https://europe-west1-othmanforgaming.cloudfunctions.net; frame-src https://www.youtube.com https://www.dailymotion.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" },
           { "key": "X-Content-Type-Options", "value": "nosniff" },
           { "key": "X-Frame-Options", "value": "DENY" },
           { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },

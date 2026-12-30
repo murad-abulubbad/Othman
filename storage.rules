@@ -1,0 +1,23 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in [
+        '8GZMpTw2LlUkJ9Q5L3agrGFsm4A3',
+        '7GXQViYoGYQHJ6T6O74ccs6gx9g2'
+      ];
+    }
+
+    // Existing catalog images remain visible to visitors.
+    match /{path=**} {
+      allow get: if true;
+    }
+
+    match /ofg/{folder}/{fileName} {
+      allow create, update: if isAdmin() && folder in ['items', 'categories']
+        && request.resource.size > 0 && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+      allow delete: if isAdmin() && folder in ['items', 'categories'];
+    }
+  }
+}

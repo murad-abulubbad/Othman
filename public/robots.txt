@@ -38,8 +38,6 @@ User-agent: serpstatbot
 Disallow: /
 
 User-agent: *
-Disallow: /admin
-Disallow: /orders
 Disallow: /checkout
 Allow: /
 

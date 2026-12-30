@@ -3,7 +3,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null && request.auth.uid in [
+        '8GZMpTw2LlUkJ9Q5L3agrGFsm4A3',
+        '7GXQViYoGYQHJ6T6O74ccs6gx9g2'
+      ];
     }
 
     match /Items/{id} {
